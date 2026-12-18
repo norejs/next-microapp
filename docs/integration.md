@@ -5,7 +5,7 @@
 从 release tarball 安装 `@norejs/next-microapp`。React 消费者同时安装项目所需的 React 与 React DOM；使用路由适配器时安装 React Router 7。核心 `connectMinister` 可独立使用。
 
 ```sh
-npm install /path/to/norejs-next-microapp-0.1.0-beta.1.tgz
+npm install /path/to/norejs-next-microapp-0.1.0-beta.2.tgz
 ```
 
 ## 宿主

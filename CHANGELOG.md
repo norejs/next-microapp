@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.2
+
+- Observe border-box size so padding and border changes trigger automatic height updates.
+- Exercise bounded growth and shrinkage in the React Admin compatibility workspace.
+
 ## 0.1.0-beta.1
 
 - URL-only iframe mounting and connected mode with startup deadlines, retry, and scoped child instances.

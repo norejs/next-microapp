@@ -4,6 +4,7 @@ import {
   Box, Button, Chip, CssBaseline, Dialog, DialogActions, DialogTitle, Drawer, List, ListItemButton, ListItemText,
   Paper, Stack, ThemeProvider, Typography, createTheme,
 } from '@mui/material'
+import { connectMinister } from '@norejs/next-microapp'
 import { MinisterApp } from '@norejs/next-microapp/react'
 import { createPathnameController } from '@norejs/next-microapp/router'
 
@@ -27,6 +28,7 @@ const makeTheme = mode => createTheme({
 })
 
 const entry = '/experiments/compatibility/index.html'
+const childEntry = '/frame/catalog'
 const controller = createPathnameController()
 const catalogRoute = controller.delegate({ base: '/catalog', entry, fallback: '/products' })
 const params = new URLSearchParams(location.search)
@@ -42,8 +44,9 @@ function Host() {
   const [saved, setSaved] = React.useState('')
   const theme = React.useMemo(() => makeTheme(mode), [mode])
   const current = pages.find(page => page.id === choice)
-  const childUrl = new URL(entry, sessionStorage.getItem('catalogOrigin') ?? location.origin)
-  childUrl.search = new URLSearchParams({ child: '1', hostOrigin: location.origin })
+  // The demo encodes the host origin in the child entry so document reloads keep it.
+  const childUrl = new URL(childEntry + '/' + btoa(location.origin).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, ''),
+    sessionStorage.getItem('catalogOrigin') ?? location.origin)
   function select(page) {
     setMenu(false)
     controller.navigate({ catalog: '/catalog/products', todo: '/tasks', home: '/overview' }[page])
@@ -116,7 +119,8 @@ function Host() {
         ) : (
           <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
             {choice === 'catalog'
-              ? <MinisterApp key="catalog" appId="catalog" title="Workspace" url={childUrl.href} height={760}
+              ? <MinisterApp key="catalog" appId="catalog" title="Workspace" url={childUrl.href}
+                height="auto" minHeight={480} maxHeight={1000}
                 path={path} routeEpoch={view.epoch} onNavigate={catalogRoute.onNavigate}
                 sharedState={{ theme: mode }} capabilities={{ 'metadata.pick': pick }}
                 events={{ 'catalog.saved': value => setSaved(value.name) }}
@@ -130,9 +134,12 @@ function Host() {
 }
 
 const root = createRoot(document.getElementById('root'))
-if (params.has('child')) {
+if (location.pathname.startsWith(childEntry + '/')) {
+  const encodedHost = location.pathname.split('/')[3]
+  const hostOrigin = atob(encodedHost.replaceAll('-', '+').replaceAll('_', '/'))
+  const client = connectMinister({ hostOrigin, appVersion: 'catalog-demo' })
   const { default: Catalog } = await import('./catalog.jsx')
-  root.render(<Catalog />)
+  root.render(<Catalog client={client} documentBase={childEntry + '/' + encodedHost} />)
 } else {
   root.render(<Host />)
 }

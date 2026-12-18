@@ -2,7 +2,7 @@
 
 Next Micro App embeds independently deployed web applications as components. It uses an iframe for the child application and an SDK for routing, sizing, communication, shared state, and host-rendered overlays. The host owns its navigation and can delegate a URL prefix to the child. The child keeps its build, backend, and native document.
 
-**Version 0.1.0-beta.1** is the first installable release candidate. The SDK is framework-independent at its client entry. React host components and a React Router 7 Declarative adapter are available as separate entry points. The intended npm name is `@norejs/next-microapp`. Install the verified tarball until the package is published.
+**Version 0.1.0-beta.2** is the current installable release candidate. The SDK is framework-independent at its client entry. React host components and a React Router 7 Declarative adapter are available as separate entry points. The intended npm name is `@norejs/next-microapp`. Install the verified tarball until the package is published.
 
 ## Install and embed
 
@@ -17,7 +17,7 @@ npm run pack:release
 In a consuming project:
 
 ```sh
-npm install /absolute/path/to/dist/norejs-next-microapp-0.1.0-beta.1.tgz
+npm install /absolute/path/to/dist/norejs-next-microapp-0.1.0-beta.2.tgz
 ```
 
 A React host can mount an existing app without any child SDK:

@@ -287,7 +287,7 @@ export function connectMinister({ hostOrigin, appVersion, onRoute, onDispose } =
           sendHeight()
         })
       })
-      observer.observe(element)
+      observer.observe(element, { box: 'border-box' })
       function stop() {
         observer.disconnect()
         if (frame !== null) child.cancelAnimationFrame(frame)

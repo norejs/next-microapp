@@ -31,17 +31,58 @@ try {
     const childOrigin = new URL(child.resolvedUrls.local[0]).origin
     const url = server.resolvedUrls.local[0] + 'experiments/compatibility/index.html'
       + '?catalogOrigin=' + encodeURIComponent(childOrigin)
+    const childEntry = childOrigin + '/frame/catalog/' + Buffer.from(new URL(url).origin).toString('base64url')
     const browser = await engine.launch()
     try {
       const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
       page.on('pageerror', error => console.error(engine.name(), error.message))
       await page.goto(url)
       const frame = page.frameLocator('iframe[title="Workspace"]')
+      const iframe = page.locator('iframe[title="Workspace"]')
+      const content = frame.getByTestId('catalog-content')
+      const iframeHeight = () => iframe.evaluate(node => node.clientHeight)
+      const contentHeight = () => content.evaluate(node => Math.ceil(node.getBoundingClientRect().height))
+      const checkHeight = async () => {
+        await expect.poll(async () => (await iframeHeight()) - Math.max(480, Math.min(1000, await contentHeight()))).toBe(0)
+        return iframeHeight()
+      }
       const childHeading = frame.getByText('Product workspace', { exact: true })
       await childHeading.waitFor()
       assert.equal(await childHeading.evaluate(element => getComputedStyle(element).color), 'rgb(177, 22, 50)')
       assert.equal(await page.getByRole('heading', { name: 'Catalog' })
         .evaluate(element => getComputedStyle(element).color), 'rgb(22, 35, 59)')
+      const rows = frame.getByRole('combobox', { name: /rows per page/i })
+      await expect(frame.getByRole('row')).toHaveCount(11)
+      const tenRows = await checkHeight()
+      assert.ok(tenRows > 480 && tenRows < 1000)
+      await rows.click()
+      await frame.getByRole('option', { name: '25', exact: true }).click()
+      await expect(frame.getByRole('row')).toHaveCount(26)
+      await expect.poll(iframeHeight).toBe(1000)
+      assert.ok(await contentHeight() > 1000)
+      assert.ok(await content.evaluate(node => {
+        const document = node.ownerDocument
+        const scroll = document.scrollingElement
+        const initial = scroll.scrollTop
+        scroll.scrollTop = scroll.scrollHeight
+        const canScroll = scroll.scrollTop > 0
+        scroll.scrollTop = initial
+        return canScroll
+      }))
+      await rows.click()
+      await frame.getByRole('option', { name: '5', exact: true }).click()
+      await expect(frame.getByRole('row')).toHaveCount(6)
+      await expect.poll(iframeHeight).toBe(480)
+      assert.ok(await contentHeight() < 480)
+      await rows.click()
+      await frame.getByRole('option', { name: '10', exact: true }).click()
+      await expect(frame.getByRole('row')).toHaveCount(11)
+      await expect.poll(iframeHeight).toBe(tenRows)
+      await content.evaluate(node => { node.style.paddingBottom = '40px' })
+      await expect.poll(iframeHeight).toBe(tenRows + 40)
+      await content.evaluate(node => { node.style.paddingBottom = '' })
+      await expect.poll(iframeHeight).toBe(tenRows)
+      console.log(engine.name(), 'catalog auto height', tenRows, '→ 1000 → 480 →', tenRows)
       await frame.getByText('Product 01', { exact: true }).click()
       const editor = frame.getByRole('textbox', { name: /name/i })
       await editor.waitFor()
@@ -60,7 +101,14 @@ try {
       await page.goto(deepLink.href)
       await editor.waitFor()
       await expect.poll(() => page.frames().find(item => item.url().startsWith(childOrigin))?.url())
-        .toBe(childOrigin + '/products/1?tag=one&tag=two#details')
+        .toBe(childEntry + '/products/1?tag=one&tag=two#details')
+      const childFrame = page.frames().find(item => item.url().startsWith(childEntry))
+      await Promise.all([
+        childFrame.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+        childFrame.evaluate(() => location.reload()),
+      ])
+      await editor.waitFor()
+      assert.equal(page.url(), deepLink.href)
       await frame.getByRole('textbox', { name: /name/i }).fill('Updated product')
       const originalFrame = await page.locator('iframe').elementHandle()
       const metadata = frame.getByTestId('metadata-value')
@@ -72,14 +120,17 @@ try {
       await expect(editor).toHaveValue('Updated product')
       await frame.getByRole('combobox', { name: /status/i }).click()
       await frame.getByRole('option', { name: 'Draft' }).click()
+      const editHeight = await checkHeight()
       await frame.getByRole('button', { name: 'Product notes' }).click()
       await frame.getByText('Inventory notes').waitFor()
+      assert.equal(await checkHeight(), editHeight)
       await frame.getByRole('button', { name: 'Close notes' }).press('Escape')
       await frame.getByText('Inventory notes').waitFor({ state: 'hidden' })
       const picker = frame.getByRole('button', { name: 'Select shared metadata' })
       await picker.click()
       const dialog = page.getByRole('dialog', { name: 'Shared metadata' })
       await dialog.waitFor()
+      assert.equal(await checkHeight(), editHeight)
       await dialog.getByRole('button', { name: 'Cancel' }).press('Escape')
       await dialog.waitFor({ state: 'hidden' })
       await expect(picker).toBeFocused()
@@ -101,7 +152,10 @@ try {
       await page.getByRole('navigation').getByRole('button', { name: 'Catalog' }).click()
       await frame.getByText('Updated product', { exact: true }).waitFor()
       console.log(engine.name(), 'React Admin/MUI edit, select, save and remount passed')
+      const desktopWidth = await iframe.evaluate(node => node.clientWidth)
       await page.setViewportSize({ width: 720, height: 900 })
+      await expect.poll(() => iframe.evaluate(node => node.clientWidth)).toBeLessThan(desktopWidth)
+      await checkHeight()
       await page.getByRole('button', { name: 'Menu', exact: true }).click()
       const mobileNav = page.getByRole('navigation', { name: 'Mobile navigation' })
       await mobileNav.getByRole('button', { name: 'Overview' }).click()
@@ -117,7 +171,7 @@ try {
       await page.getByRole('heading', { name: 'Overview' }).waitFor()
       await dialog.waitFor({ state: 'hidden' })
       assert.equal(await page.locator('iframe').count(), 0)
-      const entryRequest = childOrigin + '/experiments/compatibility/index.html?*'
+      const entryRequest = childEntry
       await page.route(entryRequest, route => route.abort())
       await page.getByRole('navigation').getByRole('button', { name: 'Catalog' }).click()
       const retry = page.getByRole('button', { name: 'Retry catalog' })
@@ -131,6 +185,7 @@ try {
       await page.getByRole('navigation').getByRole('button', { name: 'React TodoMVC' }).click()
       const input = frame.getByPlaceholder('What needs to be done?')
       await input.fill('External React task')
+      assert.equal(await iframeHeight(), 760)
       await input.press('Enter')
       const task = frame.getByText('External React task', { exact: true })
       await task.waitFor()

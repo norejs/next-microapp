@@ -52,6 +52,8 @@ const result = await client.invoke("metadata.pick", { selected: "standard" })
 // 拆除应用入口时，dispose 会清理连接、测量、请求与订阅。
 ```
 
+自动高度需要宿主使用 `height="auto"`，并按工作区设置 `minHeight`、`maxHeight`。子应用观察随文档流变化的内容根，包含边框和内边距。若根节点高度依赖 iframe 视口（例如 `min-height: 100vh`），请改用内容布局或固定高度。超出上限时由子文档提供滚动；子应用需要保留相应的 overflow 策略。原生 URL 模式使用宿主设定的高度。
+
 客户端连接后可通过 `getSnapshot()` 和 `subscribe()` 读取投影。在 React 中使用 `useMinisterState(client)` 订阅。连接状态与共享键是否存在可分别判断，宿主维护共享值。数据、事件及请求结果用可传输值；共享状态采用 JSON 值。
 
 业务页可继续使用 React Router 的 `Link`、`useNavigate` 和 `Navigate`。在应用入口将 `MinisterRouter` 与客户端权威路径绑定，并配置子文档路径前缀及可分享的宿主链接。参考 [子应用接入源码](../../experiments/iframe-render/child.jsx)。Data Mode、Next.js Router 和其他适配器分别验收。

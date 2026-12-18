@@ -10,7 +10,7 @@ export function compatibilityFixture() {
     configurePreviewServer(server) {
       server.middlewares.use(async (request, response, next) => {
         const url = new URL(request.url, 'http://localhost')
-        if (/^\/(catalog(?:\/.*)?|overview|tasks|products(?:\/.*)?)$/.test(url.pathname)) {
+        if (/^\/(catalog(?:\/.*)?|overview|tasks|frame\/catalog\/[^/]+(?:\/.*)?)$/.test(url.pathname)) {
           request.url = '/experiments/compatibility/index.html' + url.search
           return next()
         }

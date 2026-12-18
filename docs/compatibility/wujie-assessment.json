@@ -1,0 +1,702 @@
+[
+  {
+    "number": 87,
+    "scenario": "社区交流群",
+    "status": "out",
+    "assessment": "社区通知，无框架行为可验证。",
+    "evidence": "归档标题与 GitHub 议题记录，API 未提供正文"
+  },
+  {
+    "number": 479,
+    "scenario": "wangEditor/Quill 的工具栏、复制粘贴与编辑",
+    "status": "unknown",
+    "assessment": "iframe 内部保留原生编辑文档；两款编辑器的选区、工具栏和剪贴板未实测。同源 Portal 仍有跨文档焦点与事件边界。",
+    "evidence": "react.js 的原生 Frame 与 MinisterWrap"
+  },
+  {
+    "number": 434,
+    "scenario": "切换重建后的样式、字体图标与路由",
+    "status": "unknown",
+    "assessment": "现有商品案例分别断言同名 CSS 跨文档隔离与切出后重新挂载。测试没有比较重挂载前后的 CSS 或字体图标，Vite 4 与 Vue2/ElementUI 组合仍待验证。",
+    "evidence": "experiments/compatibility/verify.mjs 的计算样式和重新进入断言"
+  },
+  {
+    "number": 54,
+    "scenario": "加载子入口时额外请求宿主",
+    "status": "avoided",
+    "assessment": "SDK 直接设置 iframe src，握手走 postMessage；这段加载机制不会抓取宿主 HTML。子应用自身的跳转和资源仍可发请求。",
+    "evidence": "react.js Frame、host.js"
+  },
+  {
+    "number": 300,
+    "scenario": "ElementPlus 表单 mouseleave 警告",
+    "status": "unknown",
+    "assessment": "普通 iframe 的 DOM 和指针事件由子文档处理，未补丁修改 mouseleave。具体组件版本的事件参数未验证。",
+    "evidence": "react.js Frame"
+  },
+  {
+    "number": 123,
+    "scenario": "ElementUI 弹窗中的选择框偏移",
+    "status": "verified",
+    "assessment": "已覆盖同源 Radix Portal 内下拉与跨源宿主对话框的键盘链路；商品案例另外实测 MUI 选择器。ElementUI 和精确像素定位未验证。",
+    "evidence": "experiments/iframe-render/verify.mjs、experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 549,
+    "scenario": "嵌入后 window message 监听绑定错文档",
+    "status": "avoided",
+    "assessment": "SDK 在 iframe 内用原生消息监听，未把应用的 window.addEventListener 改绑到宿主。跨源样例验证 SDK 事件与能力调用，未复跑上游原业务协议与监听器；旧应用的目标窗口、消息格式和来源仍需配置。",
+    "evidence": "packages/iframe-sdk/client.js 与 host.js 的消息监听、experiments/iframe-render/verify-runtime.mjs"
+  },
+  {
+    "number": 380,
+    "scenario": "Firefox 的 Ant Design 4 Select 和日期浮层",
+    "status": "unknown",
+    "assessment": "已有 Chromium 和 WebKit 的 MUI 与 Radix 结果；Firefox 和 Ant Design 4 组合尚无证据。",
+    "evidence": "experiments/compatibility/verify.mjs、experiments/iframe-render/verify.mjs"
+  },
+  {
+    "number": 682,
+    "scenario": "搬移节点后 Popper fixed 偏移",
+    "status": "avoided",
+    "assessment": "普通 iframe 保持浮层和锚点在原窗口；不会接管 append 或重写 fixed。主动 Portal 的锚点与目标文档差异仍需组件适配。",
+    "evidence": "react.js Frame 与 MinisterWrap"
+  },
+  {
+    "number": 71,
+    "scenario": "跨源访问 frame 时浏览器拒绝",
+    "status": "shared",
+    "assessment": "父子文档跨源仍不能直接互读。经过来源与实例检查的 SDK 消息可承担跨源协作。",
+    "evidence": "浏览器同源策略、host.js、experiments/iframe-render/verify-runtime.mjs"
+  },
+  {
+    "number": 19,
+    "scenario": "相对 CSS 背景图片无法加载",
+    "status": "avoided",
+    "assessment": "普通 iframe 内相对 CSS URL 按样式表或文档自己的基准解析，SDK 不改写资源地址；业务样式通过字符串进入宿主 Portal 时需核对 URL 基准和资源策略。",
+    "evidence": "原生 iframe 与 CSS URL 解析、react.js MinisterOutlet"
+  },
+  {
+    "number": 420,
+    "scenario": "ElementPlus 多选输入过滤失效",
+    "status": "unknown",
+    "assessment": "已验证基础选择与键盘交互，ElementPlus 多选、过滤输入和 IME 未验证。",
+    "evidence": "experiments/iframe-render/verify.mjs"
+  },
+  {
+    "number": 73,
+    "scenario": "应用内浮卡或下拉定位偏移",
+    "status": "unknown",
+    "assessment": "MUI 与 Radix 代表性流程可用；原 issue 未给出结构和触发细节，滚动容器、transform 与 viewport 边角碰撞未按该场景量测。",
+    "evidence": "experiments/compatibility/verify.mjs、experiments/iframe-render/verify.mjs"
+  },
+  {
+    "number": 625,
+    "scenario": "create-wujie 项目生成失败",
+    "status": "out",
+    "assessment": "特定脚手架与 Node 16 的组合。Minister 接入使用正常部署的 React URL，该脚手架不是依赖项。",
+    "evidence": "package.json、docs/integration.md"
+  },
+  {
+    "number": 391,
+    "scenario": "同名应用多标签保活与切换失败",
+    "status": "gap",
+    "assessment": "多实例通信与 Portal 已验证，宿主可以定义实例身份。多页签保活和激活/停用策略仍由业务实现。",
+    "evidence": "react.js MinisterApp、experiments/iframe-render/verify-runtime.mjs"
+  },
+  {
+    "number": 326,
+    "scenario": "内联 onclick 找不到包裹后的全局函数",
+    "status": "avoided",
+    "assessment": "浏览器在子文档内正常执行脚本。SDK 不把全局函数迁入闭包；内联事件是否执行仍由子应用 CSP 决定。",
+    "evidence": "react.js Frame、原生 iframe 与 CSP"
+  },
+  {
+    "number": 46,
+    "scenario": "菜单接管多个子应用页面",
+    "status": "verified",
+    "assessment": "宿主侧栏管理工作区；商品列表与详情在委派路径内维护浏览器历史。多标签页状态保持尚无内置策略。",
+    "evidence": "experiments/compatibility/verify.mjs、router.js"
+  },
+  {
+    "number": 895,
+    "scenario": "Wujie 更新计划",
+    "status": "out",
+    "assessment": "维护状态提问，无可移植的产品行为。",
+    "evidence": "议题正文"
+  },
+  {
+    "number": 516,
+    "scenario": "同一子应用多个路由标签的 keep-alive",
+    "status": "gap",
+    "assessment": "当前按应用路由与实例分配，工作区卸载后没有内置页面保活；业务可显式管理多个 iframe 与它们的可见性。重建会丢失子文档内存状态。",
+    "evidence": "react.js MinisterApp、experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 513,
+    "scenario": "wangEditor 快速编辑频繁失焦",
+    "status": "unknown",
+    "assessment": "默认 iframe 中 Selection、Node 和事件属于子文档。未覆盖实际 wangEditor 的快速输入、选区、粘贴，也不能用普通输入测试替代。",
+    "evidence": "react.js Frame、experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 308,
+    "scenario": "子路由刷新后浏览器回退不生效",
+    "status": "verified",
+    "assessment": "受控 React 路由在 Chromium 与 WebKit 验证深链刷新、前进后退和宿主工作区切换。旧版 Vue 路由与 Wujie 的 hash 策略未跑。",
+    "evidence": "experiments/iframe-render/verify-routing.mjs、experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 195,
+    "scenario": "百度地图图层不显示或点击异常",
+    "status": "unknown",
+    "assessment": "画布和脚本都由 iframe 自己运行；地图供应商的来源限制、浏览器能力和画布图层需实际集成。",
+    "evidence": "react.js Frame"
+  },
+  {
+    "number": 133,
+    "scenario": "保活模式下反复历史切换引发 sync 空指针",
+    "status": "gap",
+    "assessment": "有宿主历史前进后退和卸载/再挂载测试。当前未提供 Wujie alive 模式，也未验证长期驻留或 Chrome 93。",
+    "evidence": "experiments/iframe-render/verify-routing.mjs、react.js MinisterApp"
+  },
+  {
+    "number": 672,
+    "scenario": "React 宿主启动时读取 null.protocol",
+    "status": "unknown",
+    "assessment": "Minister 对 iframe 来源显式解析并要求 HTTP(S)，未重用 Wujie 的 URL 解析分支。上游正文缺可执行复现，无法确认共同触发条件。",
+    "evidence": "react.js Frame、experiments/iframe-render/verify-runtime.mjs"
+  },
+  {
+    "number": 583,
+    "scenario": "Vue3/Vite 主应用代码跳转导致空白",
+    "status": "unknown",
+    "assessment": "React/Vite 的受控导航已走通。Vue3 作为宿主及其路由栈未在当前矩阵接入。",
+    "evidence": "experiments/compatibility/main.jsx、experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 328,
+    "scenario": "子路由同步触发双挂载或重复请求",
+    "status": "verified",
+    "assessment": "受控 React 路由用例断言从列表进入详情只增加一条宿主历史，且子文档上的标记在导航、回退和前进后仍存在。该标记能判断文档重建，无法证明 React 组件无重渲染、Vue mounted 只触发一次或每种业务请求都只发一次。",
+    "evidence": "experiments/iframe-render/verify-routing.mjs 的 history.length 与 window.probeDocument 断言"
+  },
+  {
+    "number": 824,
+    "scenario": "Select 跨文档 ownerDocument 导致偏移",
+    "status": "avoided",
+    "assessment": "普通模式下锚点和菜单同属子文档，规避渲染文档被替换的路径。同源 Portal 属于宿主文档，跨文档计算仍要与组件库验证。",
+    "evidence": "react.js Frame 与 MinisterWrap"
+  },
+  {
+    "number": 768,
+    "scenario": "切换 query 后 CKEditor5 定位光标异常",
+    "status": "unknown",
+    "assessment": "SDK 路由 query/hash 已有通过证据；CKEditor5 在多个浏览器、刷新前后的 selectionchange 和光标位置未测。",
+    "evidence": "experiments/iframe-render/verify-routing.mjs、router.js"
+  },
+  {
+    "number": 205,
+    "scenario": "Monaco 鼠标行定位与 Worker 接入",
+    "status": "unknown",
+    "assessment": "默认子文档保留原生鼠标事件。尚未验证 Monaco 的 Worker URL、CSP 和编辑定位。",
+    "evidence": "react.js Frame"
+  },
+  {
+    "number": 947,
+    "scenario": "子弹窗下拉被宿主菜单盖住",
+    "status": "shared",
+    "assessment": "iframe 中浮层无法越过 iframe 绘制边界。需要覆盖导航时，跨源走宿主渲染能力；受信任同源应用可显式挂 Portal。",
+    "evidence": "experiments/compatibility/verify.mjs、experiments/iframe-render/verify.mjs"
+  },
+  {
+    "number": 842,
+    "scenario": "长时间保活卡死，通信无法送达",
+    "status": "unknown",
+    "assessment": "现有超时、回收连接和重试测试覆盖人工失联；后台节流、系统休眠、浏览器页面丢弃和网络恢复未跑长时循环。",
+    "evidence": "experiments/iframe-render/verify-runtime.mjs、host.js"
+  },
+  {
+    "number": 581,
+    "scenario": "重建模式持久占用内存",
+    "status": "unknown",
+    "assessment": "宿主销毁连接、移除 iframe 并清理 Portal；短时 DOM 断言无法证明无堆泄漏。重复挂载、长时趋势和强制 GC 对照尚无数据。",
+    "evidence": "react.js Frame、experiments/iframe-render/verify-runtime.mjs"
+  },
+  {
+    "number": 502,
+    "scenario": "本地同站通过，部署跨域后失败",
+    "status": "shared",
+    "assessment": "子 HTML 由 iframe 原生导航，避免宿主 fetch HTML 的 CORS；重定向、嵌入响应头、Cookie、请求各自的 CORS 与来源对齐依然是部署条件。真实跨站登录未验。",
+    "evidence": "docs/deployment.md、experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 337,
+    "scenario": "子应用获取到宿主 window",
+    "status": "avoided",
+    "assessment": "子页面脚本运行在 iframe Window，无全局 window 特殊代理。显式 parent/top 访问、可信同源 Portal 的 DOM 所属文档各自遵循浏览器规则。",
+    "evidence": "react.js Frame 与 MinisterWrap"
+  },
+  {
+    "number": 849,
+    "scenario": "维护状态",
+    "status": "out",
+    "assessment": "对 Wujie 仓库治理的提问，无可移植的运行缺陷。",
+    "evidence": "议题正文"
+  },
+  {
+    "number": 498,
+    "scenario": "Vue Devtools 只显示宿主包装组件",
+    "status": "unknown",
+    "assessment": "iframe 可通过浏览器的 frame 上下文定位；Vue Devtools 与 React DevTools 扩展对实际版本的跨 frame 发现行为尚未验证。",
+    "evidence": "react.js Frame"
+  },
+  {
+    "number": 424,
+    "scenario": "外链脚本加载快者先执行",
+    "status": "avoided",
+    "assessment": "子页面由浏览器解析，SDK 不接管脚本队列或 jsIgnores。实际执行顺序遵循子文档 script、async、defer 与 ESM 语义。",
+    "evidence": "react.js Frame、浏览器脚本执行规则"
+  },
+  {
+    "number": 977,
+    "scenario": "Wujie Vue 包产物缺少 _defineProperty",
+    "status": "out",
+    "assessment": "错误指向特定 Wujie Vue 发行产物，无法由 Minister 的浏览器执行模型推出自身包质量；独立核对 SDK 的打包结果。",
+    "evidence": "议题正文、package.json"
+  },
+  {
+    "number": 823,
+    "scenario": "定义 Wujie 挂载钩子后 React 重进报错",
+    "status": "verified",
+    "assessment": "商品案例验证退出、再次进入、网络失败重试及直接换应用。Minister 建立另一子文档，业务代码无需注册这组 Wujie 全局钩子。",
+    "evidence": "experiments/compatibility/verify.mjs、react.js MinisterApp"
+  },
+  {
+    "number": 679,
+    "scenario": "ElementPlus 2.3.9 更新时 emitsOptions 为空",
+    "status": "unknown",
+    "assessment": "当前回归覆盖 React Admin/MUI 与 Radix，尚没有 Vue/ElementPlus 2.3.9 的直接兼容证据。",
+    "evidence": "experiments/compatibility/catalog.jsx、experiments/iframe-render/verify.mjs"
+  },
+  {
+    "number": 624,
+    "scenario": "Node 16 上 create-wujie 失败",
+    "status": "out",
+    "assessment": "这是 Wujie 脚手架执行故障。当前 SDK 接入文档要求提供既有子应用入口，未依赖该命令。",
+    "evidence": "议题正文、docs/integration.md"
+  },
+  {
+    "number": 593,
+    "scenario": "destroyApp 后内存未释放",
+    "status": "unknown",
+    "assessment": "可见 iframe 和 Portal 节点在卸载时清理，垃圾回收异步，当前无多次销毁后的堆快照与基线。",
+    "evidence": "experiments/iframe-render/verify-runtime.mjs、react.js Frame"
+  },
+  {
+    "number": 515,
+    "scenario": "React16/AntD 的键盘和消息通知失效",
+    "status": "unknown",
+    "assessment": "已有现代 React 组件的键盘选择、Escape 与焦点回归，外部 TodoMVC 用 Enter 提交任务。报障条件中的 React16/AntD Input.Search、onkeydown 及重新挂载后的 message 通知没有对应实测。",
+    "evidence": "experiments/compatibility/verify.mjs、experiments/iframe-render/verify.mjs"
+  },
+  {
+    "number": 448,
+    "scenario": "Chrome 升级后子应用 Toast 被宿主覆盖",
+    "status": "shared",
+    "assessment": "普通 iframe 的子通知只能显示在其绘制范围内。覆盖宿主必须交给宿主层或显式 Portal；未复现 Chrome 111/AntD message。",
+    "evidence": "react.js Frame 与 MinisterOutlet、experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 436,
+    "scenario": "父子共享 localStorage 后 storage 监听异常",
+    "status": "shared",
+    "assessment": "原生存储按来源与浏览器分区作用，同文档写入本身不触发自己的 storage 事件。跨源共享应使用显式 SDK 状态；同源存储事件未单列实测。",
+    "evidence": "归档标题；浏览器 Web Storage 规则；experiments/iframe-render/verify-runtime.mjs"
+  },
+  {
+    "number": 329,
+    "scenario": "宿主 history.state 被直接替换导致路由告警",
+    "status": "gap",
+    "assessment": "示例的 createPathnameController 管理自己的历史并写入 null。已有独立路由器的宿主应采用其导航 API 实现接入，不具备自动兼容该框架私有 history.state 的保证。",
+    "evidence": "packages/iframe-sdk/router.js、docs/integration.md"
+  },
+  {
+    "number": 311,
+    "scenario": "同一应用多实例重复加载和执行 JS",
+    "status": "shared",
+    "assessment": "浏览器缓存可能复用网络资源，受缓存头和分区影响。每个 iframe 仍各自执行与分配内存，当前也没有资源预热或多实例资源成本基准。",
+    "evidence": "react.js Frame、浏览器缓存与执行上下文"
+  },
+  {
+    "number": 224,
+    "scenario": "TinyMCE 动态加载皮肤失败",
+    "status": "unknown",
+    "assessment": "普通 iframe 原生加载脚本和样式，TinyMCE 仍需检验 skin URL、CSP 与重挂载前后实际请求和样式。",
+    "evidence": "react.js Frame、experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 1034,
+    "scenario": "Chrome 142 下触发浏览器崩溃",
+    "status": "unknown",
+    "assessment": "当前自动化在固定 Playwright 浏览器运行。议题缺少可定位的页面和操作，无法确认是否为 Wujie 或浏览器公共问题。",
+    "evidence": "议题正文、package.json"
+  },
+  {
+    "number": 633,
+    "scenario": "子应用无法使用 location.reload",
+    "status": "verified",
+    "assessment": "运行时夹具验证子文档刷新后重连。商品案例核查发现路由投影曾丢掉入口查询参数，刷新后误启动宿主。改用稳定的子文档前缀与 HTML 回退；商品详情的直接子文档刷新回归也已加入。实际部署必须保留该前缀入口。",
+    "evidence": "experiments/iframe-render/verify-runtime.mjs、experiments/compatibility/verify.mjs 与 fixture.mjs"
+  },
+  {
+    "number": 585,
+    "scenario": "多标签分别保活，关闭标签后重新进入",
+    "status": "gap",
+    "assessment": "商品示例切出即卸载，回到工作区会新建文档。宿主自行保留 iframe 可留住 DOM，不过 SDK 没有按标签缓存、激活或清除的策略。",
+    "evidence": "experiments/compatibility/verify.mjs 的卸载断言、packages/iframe-sdk/react.d.ts"
+  },
+  {
+    "number": 532,
+    "scenario": "Braft Editor 光标卡住、无法删除或换行",
+    "status": "unknown",
+    "assessment": "iframe 内保留编辑器原生文档及选区，但尚无 Braft 2.3.9 的新建、回填、移动光标和删除自动化。",
+    "evidence": "packages/iframe-sdk/react.js 使用原生 iframe；该编辑器未进入案例"
+  },
+  {
+    "number": 213,
+    "scenario": "退出授权状态后重挂载子应用",
+    "status": "verified",
+    "assessment": "HTTP 夹具覆盖会话失效、拒绝宿主能力及重新登录；商品工作区覆盖打开模态框后退出并卸载。现有路径释放旧实例，强制保活并原位复用的场景未覆盖。",
+    "evidence": "experiments/iframe-render/verify-release.mjs、experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 94,
+    "scenario": "嵌入后动态设置子应用主题色",
+    "status": "verified",
+    "assessment": "MUI 商品应用从共享状态更新调色板，浏览器断言子应用颜色变化且同一个 iframe 和表单值保留。Ant Design Pro 旧版 ConfigProvider 未实测。",
+    "evidence": "experiments/compatibility/verify.mjs 的主题和表单断言"
+  },
+  {
+    "number": 1036,
+    "scenario": "保活表单输入后切换子页面时浏览器崩溃",
+    "status": "gap",
+    "assessment": "当前商品案例采用完整卸载，SDK 无保活切换机制。Element Plus 与特定 Chrome/Edge 版本的故障无复现证据，保留 iframe 的集成需要另外验证。",
+    "evidence": "experiments/compatibility/verify.mjs 的卸载断言、packages/iframe-sdk/react.d.ts"
+  },
+  {
+    "number": 974,
+    "scenario": "TinyMCE 动态样式未加载",
+    "status": "unknown",
+    "assessment": "首选完整 iframe 文档，让 TinyMCE 在原始文档加载样式；TinyMCE 及其皮肤由动态脚本加载的链路未实测。",
+    "evidence": "packages/iframe-sdk/react.js；该编辑器未进入案例"
+  },
+  {
+    "number": 921,
+    "scenario": "Element Plus 下拉定位随 Wujie 版本变化",
+    "status": "unknown",
+    "assessment": "已有 MUI 与 Radix 下拉样例，但两者使用的定位实现与 Element Plus 不同。Portal 跨文档后的锚点与边界仍可能有独立定位问题。",
+    "evidence": "experiments/compatibility/verify.mjs、experiments/iframe-render/verify.mjs"
+  },
+  {
+    "number": 835,
+    "scenario": "应用 SDK 在 window 上派发的原生事件收不到",
+    "status": "avoided",
+    "assessment": "子文档内 window 监听和派发使用浏览器本身，Minister 未改写原生监听。议题片段的监听注册在派发之后，需先修正顺序才能作为复现；跨文档使用 SDK 事件。",
+    "evidence": "packages/iframe-sdk/react.js、client.js 原生 iframe 与独立消息通道"
+  },
+  {
+    "number": 724,
+    "scenario": "原生 iframe 可打开的地址经 HTML 加载器打不开",
+    "status": "avoided",
+    "assessment": "plain 模式直接导航到指定 HTTP(S) URL，不经过宿主抓取并重建文档。已实测另一外部应用，原报障的商业地址不作为证据。响应头仍可禁嵌。",
+    "evidence": "packages/iframe-sdk/react.js、experiments/compatibility/verify.mjs 的外部 TodoMVC"
+  },
+  {
+    "number": 684,
+    "scenario": "按需导入的 CSS url() 意外解析到宿主域",
+    "status": "avoided",
+    "assessment": "iframe 内外链样式按其样式表 URL 解析，内联样式按子文档基址解析。显式注入宿主 Outlet 的样式属于宿主文档，须用明确的资源 URL。",
+    "evidence": "packages/iframe-sdk/react.js 的 iframe 与 Outlet；浏览器 CSS URL 解析规则"
+  },
+  {
+    "number": 572,
+    "scenario": "Element UI Tooltip 在自定义挂载策略下置于左上角",
+    "status": "unknown",
+    "assessment": "完整 iframe 降低跨文档坐标差异，但老版 Tooltip、其定位覆盖规则和宿主 Portal 的组合未覆盖。",
+    "evidence": "experiments/iframe-render/verify.mjs 仅覆盖 Radix；packages/iframe-sdk/react.js"
+  },
+  {
+    "number": 569,
+    "scenario": "宿主和子应用共享 Vue 或 Element UI 运行时",
+    "status": "gap",
+    "assessment": "子应用各自构建及加载库，SDK 没有跨文档依赖共享协议。通过正常构建独立保留 CSS 与模块实例。",
+    "evidence": "packages/iframe-sdk/react.d.ts 公共接口、docs/iframe-spec.md"
+  },
+  {
+    "number": 545,
+    "scenario": "入口无法加载时工作区能结束等待并恢复",
+    "status": "verified",
+    "assessment": "商品用例中断入口文档请求，验证连接失败后可以重试。同为入口不可用场景，无法据此确认上游日志的具体根因。plain 的 load 不表示业务可用。",
+    "evidence": "experiments/compatibility/verify.mjs、packages/iframe-sdk/README.md"
+  },
+  {
+    "number": 496,
+    "scenario": "模板静态图片相对路径解析到宿主",
+    "status": "avoided",
+    "assessment": "原生 iframe 不改写模板 src 或动态属性，浏览器按有效子文档基址处理。子应用自己的路由与部署基路径仍须协调，Wujie 重建细节不适用。",
+    "evidence": "packages/iframe-sdk/react.js 与 router.js，浏览器文档基 URL"
+  },
+  {
+    "number": 414,
+    "scenario": "复用宿主 Vue 构造函数，查找挂载点落到宿主文档",
+    "status": "gap",
+    "assessment": "当前没有把宿主的运行时注入子文档的共享能力。独立运行时通过子文档挂载可避免这条特定链路，仍有重复载入依赖的成本。",
+    "evidence": "packages/iframe-sdk/react.d.ts、docs/iframe-spec.md"
+  },
+  {
+    "number": 340,
+    "scenario": "配置子应用请求 Origin 以绕开跨域和 Cookie 问题",
+    "status": "shared",
+    "assessment": "浏览器按发起请求的文档和请求类型计算 Origin；SDK 不伪造。商品 PUT 发往子服务，同站会话和跨站浏览器策略仍需区分。",
+    "evidence": "experiments/compatibility/verify.mjs 的 origin 断言、experiments/iframe-render/verify-release.mjs"
+  },
+  {
+    "number": 335,
+    "scenario": "iframe 内 Cookie 鉴权",
+    "status": "shared",
+    "assessment": "已有同站双端口 HttpOnly Cookie、过期及权限拒绝用例。真正跨站的第三方 Cookie、存储分区与 IdP 回调还会影响登录。",
+    "evidence": "experiments/iframe-render/verify-release.mjs"
+  },
+  {
+    "number": 324,
+    "scenario": "从宿主菜单或浏览器直接进入指定子路由",
+    "status": "verified",
+    "assessment": "React Router 接入验证宿主深链、菜单和刷新进入指定详情。Wujie 的 Vue 保活监听故障与不同缓存策略仍需单独验证。",
+    "evidence": "experiments/iframe-render/verify-routing.mjs、experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 197,
+    "scenario": "切出再返回后 SVG 图标消失",
+    "status": "unknown",
+    "assessment": "商品工作区重挂载已覆盖，但没有断言 Vite SVG sprite 中的 use 引用或图标像素，不能推出该插件组合可用。",
+    "evidence": "experiments/compatibility/verify.mjs；SVG sprite 未进案例"
+  },
+  {
+    "number": 150,
+    "scenario": "IE11 兼容",
+    "status": "out",
+    "assessment": "当前回归针对现代浏览器。IE11 不在交付的浏览器矩阵内；没有增加该运行时兼容层的计划。",
+    "evidence": ".github/workflows/verify.yml 与 docs/compatibility/README.md"
+  },
+  {
+    "number": 93,
+    "scenario": "未给复现细节的图片相对地址异常",
+    "status": "unknown",
+    "assessment": "完整文档保留浏览器 URL 解析，不过无法判断题述是路由基址、静态资源部署还是样式在宿主的解析问题。",
+    "evidence": "议题正文无有效复现；packages/iframe-sdk/router.js"
+  },
+  {
+    "number": 75,
+    "scenario": "将宿主状态更新投影给运行中的子应用",
+    "status": "verified",
+    "assessment": "已有合并状态、主题和语言更新用例；子应用通过订阅读取当前投影，验证无需重建文档，业务更新使用 JSON 值。",
+    "evidence": "experiments/iframe-render/verify-routing.mjs、verify-runtime.mjs 与 experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 40,
+    "scenario": "Zepto 获取窗口宽度时报错",
+    "status": "unknown",
+    "assessment": "原生 iframe 提供独立 window，但宽度语义是子视口。Clappr/Zepto 组合和报错未复现。",
+    "evidence": "packages/iframe-sdk/react.js；无相应库的回归"
+  },
+  {
+    "number": 1057,
+    "scenario": "入口资源超时导致长时间白屏",
+    "status": "verified",
+    "assessment": "connected 有启动超时，工作区可显示重试入口，故障注入用例验证重挂载。握手成功后的慢请求需要子应用自己的状态和超时策略。",
+    "evidence": "packages/iframe-sdk/host.js 启动超时、experiments/compatibility/verify.mjs、experiments/iframe-render/verify-runtime.mjs"
+  },
+  {
+    "number": 931,
+    "scenario": "微信内置浏览器显示空白",
+    "status": "unknown",
+    "assessment": "Playwright 桌面 WebKit 无法代替微信内置 WebView 真机，需验证登录、导航、框架嵌入及窗口布局。",
+    "evidence": "docs/compatibility/README.md 的浏览器范围"
+  },
+  {
+    "number": 896,
+    "scenario": "可拖动弹窗到工作区右下边界受限",
+    "status": "shared",
+    "assessment": "iframe 内弹层与拖动范围受子视口及组件边界约束。宿主全局弹层可考虑宿主能力或同源 Portal，该 ElDialog 拖拽仍需实测。",
+    "evidence": "packages/iframe-sdk/README.md 的跨源能力与同源 Portal，浏览器 iframe 视口"
+  },
+  {
+    "number": 894,
+    "scenario": "Next.js 子应用接入后白屏",
+    "status": "unknown",
+    "assessment": "plain 可嵌入正常可访问的应用 URL，但 Next 构建产物的部署、嵌入和 Next Router 联动未在此兼容用例验证。",
+    "evidence": "packages/iframe-sdk/README.md 的适配说明、docs/compatibility/README.md"
+  },
+  {
+    "number": 881,
+    "scenario": "多实例空闲数小时的内存持续增长",
+    "status": "unknown",
+    "assessment": "现有测试检查卸载后 DOM 和连接回收；浏览器堆、Worker、iframe 历史及宿主引用的长时间回收没有测量数据。",
+    "evidence": "experiments/iframe-render/verify-runtime.mjs；缺少长时堆采样"
+  },
+  {
+    "number": 832,
+    "scenario": "Firefox 中嵌入 bpmn-js 不显示流程图",
+    "status": "unknown",
+    "assessment": "原生文档可减少 SVG 移植差异，仍需要 Firefox 中独立页与嵌入页对照，现有用例没有 BPMN 渲染测量。",
+    "evidence": "docs/compatibility/README.md、experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 770,
+    "scenario": "多个实例的 getSelection 被错误绑定到首个 ShadowRoot",
+    "status": "avoided",
+    "assessment": "标准 iframe 各自拥有文档，SDK 未缓存或代理原生 getSelection。跨文档 Portal 编辑器选区仍应另验。",
+    "evidence": "packages/iframe-sdk/react.js 的 iframe / Outlet；浏览器独立文档选择区"
+  },
+  {
+    "number": 548,
+    "scenario": "Electron 打包后子应用启动异常",
+    "status": "out",
+    "assessment": "本次 Web 运行与发布矩阵没有 Electron 打包产物，各种 file URL、CSP 和嵌入策略不作兼容承诺。",
+    "evidence": "docs/compatibility/README.md、.github/workflows/verify.yml"
+  },
+  {
+    "number": 524,
+    "scenario": "高德地图轨迹回放 removeChild 异常或掉帧",
+    "status": "unknown",
+    "assessment": "子应用 DOM 位于原生 iframe，可避免由宿主重建节点引发的一类误差，特定地图 SDK 的 API、动画、WebGL 尚无实测。",
+    "evidence": "packages/iframe-sdk/react.js；地图用例未进入测试"
+  },
+  {
+    "number": 511,
+    "scenario": "由外部控制同步策略并保留宿主 HashRouter 格式",
+    "status": "gap",
+    "assessment": "底层 path/onNavigate 可由宿主自行适配，当前自带 helper 验证的是 pathname 委派。未交付可直接采用的宿主 HashRouter 适配器。",
+    "evidence": "packages/iframe-sdk/router.d.ts、experiments/iframe-render/verify-routing.mjs"
+  },
+  {
+    "number": 499,
+    "scenario": "Ant Design Vue 下拉位置异常并崩溃",
+    "status": "unknown",
+    "assessment": "正文只有截图，无法确定异常由坐标算法还是组件运行错误引起。MUI 与 Radix 的代表性覆盖不能代替 Ant Design Vue 的复现。",
+    "evidence": "议题正文、experiments/compatibility/verify.mjs、experiments/iframe-render/verify.mjs"
+  },
+  {
+    "number": 460,
+    "scenario": "Vite SVG 雪碧图脚本嵌入后没有插入节点",
+    "status": "unknown",
+    "assessment": "完整 iframe 提供预期的子应用 body，不改写 Vite 入口。该插件注入和 SVG 引用没有自动化实测。",
+    "evidence": "packages/iframe-sdk/react.js；SVG sprite 未进案例"
+  },
+  {
+    "number": 459,
+    "scenario": "子应用向其他域名的 API 发送请求",
+    "status": "shared",
+    "assessment": "同源请求按子文档解析，跨源 Fetch/XHR 仍由 API CORS、凭据及浏览器策略决定。已有同子站 API PUT 证据，无任意域通用保证。",
+    "evidence": "experiments/compatibility/verify.mjs、浏览器同源及 CORS 机制"
+  },
+  {
+    "number": 299,
+    "scenario": "Nuxt 作为宿主或子应用的接入指导",
+    "status": "out",
+    "assessment": "首轮范围为 React。plain 的 HTTP 入口仍可用于评估 Nuxt 子应用；Nuxt 宿主绑定、路由和 SSR 集成未验收。",
+    "evidence": "packages/iframe-sdk/README.md、docs/compatibility/README.md"
+  },
+  {
+    "number": 288,
+    "scenario": "Monaco 点击中间编辑区无法落位",
+    "status": "unknown",
+    "assessment": "子文档仍有原生事件和布局，但 Monaco 指针、Worker、输入法与 Portal 组合都没有当前框架实测。",
+    "evidence": "packages/iframe-sdk/react.js；Monaco 未进案例"
+  },
+  {
+    "number": 254,
+    "scenario": "根相对 API 请求从子文档发出",
+    "status": "verified",
+    "assessment": "React Admin 工作区位于独立端口，根相对路径 /api/catalog 的实际 PUT 命中子应用 origin 并返回 200。本用例未覆盖 ./api 在嵌套路由下的目录解析；开发服务器代理仍需由子应用配置。",
+    "evidence": "experiments/compatibility/verify.mjs 与 fixture.mjs"
+  },
+  {
+    "number": 218,
+    "scenario": "WangEditor 编辑已回填的内容时不能删除",
+    "status": "unknown",
+    "assessment": "代表性表单编辑与弹窗焦点已覆盖，contenteditable、选区和输入法与普通输入框不同，仍缺该富文本回归。",
+    "evidence": "experiments/compatibility/verify.mjs；WangEditor 未进案例"
+  },
+  {
+    "number": 68,
+    "scenario": "Wujie Demo 本地启动报错",
+    "status": "out",
+    "assessment": "议题只有上游截图。Minister 自身的生产构建与预览有独立命令和成功验证，不能据上游截图推断同类失败。",
+    "evidence": "experiments/compatibility/preview.mjs、.github/workflows/verify.yml"
+  },
+  {
+    "number": 61,
+    "scenario": "框架能否用于生产的选型提问",
+    "status": "out",
+    "assessment": "该议题没有具体失效路径。当前本地测试提供浏览器与发布证据，实际生产支持取决于业务、浏览器和部署验收。",
+    "evidence": "docs/deployment.md、experiments/iframe-render/verify-release.mjs"
+  },
+  {
+    "number": 864,
+    "scenario": "刷新后多次后退在子应用停住",
+    "status": "verified",
+    "assessment": "受控路由覆盖列表和详情的前进后退、刷新详情，以及刷新后切到总览再后退。未按上游顺序复测刷新后连续两次回退；plain 使用原生 joint session history，不能套用受控保证。",
+    "evidence": "experiments/iframe-render/verify-routing.mjs、experiments/compatibility/verify.mjs"
+  },
+  {
+    "number": 851,
+    "scenario": "嵌入后 Worker 脚本资源报错",
+    "status": "unknown",
+    "assessment": "Worker 从子文档的执行环境发起，仍受脚本类型、URL 和 CSP 约束。当前没有实际 Worker 创建、消息或回收用例。",
+    "evidence": "packages/iframe-sdk/react.js；Worker 未进案例"
+  },
+  {
+    "number": 793,
+    "scenario": "浏览器前进后退在两个子页面之间循环",
+    "status": "verified",
+    "assessment": "React Router 行为通过宿主唯一历史所有权委派，覆盖前进后退、replace 及跨菜单切换；绕开适配器自行 push 的应用仍可能产生独立历史。",
+    "evidence": "experiments/iframe-render/verify-routing.mjs 的 history 长度断言"
+  },
+  {
+    "number": 788,
+    "scenario": "多个 Access-Control-Allow-Origin 头值导致请求被拒",
+    "status": "shared",
+    "assessment": "原生 iframe 可让相对同源请求避免跨域链路，并不能使非法的跨域响应头生效。API 真正涉及跨源时必须由服务端修正。",
+    "evidence": "experiments/compatibility/verify.mjs 的 origin 断言、浏览器 CORS 机制"
+  },
+  {
+    "number": 725,
+    "scenario": "子应用弹窗以子应用窗口而非宿主窗口为边界",
+    "status": "shared",
+    "assessment": "iframe 文档内浏览器按子视口定位，工作区上方的弹层由宿主能力或受信任同源 Portal 渲染。已有两种实现的交互和清理证据。",
+    "evidence": "experiments/compatibility/verify.mjs、experiments/iframe-render/verify.mjs"
+  },
+  {
+    "number": 592,
+    "scenario": "切回单例子应用后入口导入的 CSS 不再生效",
+    "status": "unknown",
+    "assessment": "每次卸载后重建时，普通 iframe 重新执行文档入口；当前没有 virtual:windi.css 与该样式链路的重新挂载像素对照。",
+    "evidence": "experiments/compatibility/verify.mjs；Windi CSS 未进案例"
+  },
+  {
+    "number": 543,
+    "scenario": "可搜索 Select 使用中文输入法时报错",
+    "status": "unknown",
+    "assessment": "现有 MUI 与 Radix 验证点击选择、键盘和焦点，缺可过滤 Select 与真实中文 IME composition 的回归。",
+    "evidence": "experiments/compatibility/verify.mjs、experiments/iframe-render/verify.mjs"
+  },
+  {
+    "number": 529,
+    "scenario": "卸载后 DOM 被移除但 JS VM 内存不下降",
+    "status": "unknown",
+    "assessment": "已验证连接与 Portal 清理；移除 DOM 不能作为 GC 已完成的证据。应另测循环挂载、卸载与稳定后的进程及堆内存。",
+    "evidence": "experiments/iframe-render/verify-runtime.mjs；缺少堆与进程内存测量"
+  }
+]
