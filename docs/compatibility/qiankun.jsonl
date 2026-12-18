@@ -1,0 +1,100 @@
+{"comments":90,"html_url":"https://github.com/umijs/qiankun/issues/361","labels":["out-of-scope"],"number":361,"state":"closed","title":"[Feature Request] 主应用多页签切换不同子应用的页面状态保持"}
+{"comments":82,"html_url":"https://github.com/umijs/qiankun/issues/182","labels":[],"number":182,"state":"closed","title":"[Feature Request] compatible with IE"}
+{"comments":58,"html_url":"https://github.com/umijs/qiankun/issues/1257","labels":[],"number":1257,"state":"open","title":"想问一下，未来是否考虑支持 vite"}
+{"comments":55,"html_url":"https://github.com/umijs/qiankun/issues/1092","labels":[],"number":1092,"state":"closed","title":"webpack5子应用加载失败"}
+{"comments":47,"html_url":"https://github.com/umijs/qiankun/issues/219","labels":["enhancement"],"number":219,"state":"closed","title":"子应用切换时视觉问题"}
+{"comments":47,"html_url":"https://github.com/umijs/qiankun/issues/23","labels":[],"number":23,"state":"closed","title":"FAQ"}
+{"comments":41,"html_url":"https://github.com/umijs/qiankun/issues/1515","labels":[],"number":1515,"state":"closed","title":"webpack5 使用模块联邦，抛出异常，生命周期未加载"}
+{"comments":39,"html_url":"https://github.com/umijs/qiankun/issues/1865","labels":[],"number":1865,"state":"open","title":"主应用和子应用都是用Vue3+VueRouter4，点击主应用中菜单进行router.push，对应同一个activeRule的子应用来回切换，会重复创建子应用实例"}
+{"comments":39,"html_url":"https://github.com/umijs/qiankun/issues/1088","labels":["pls use issue template"],"number":1088,"state":"closed","title":"求教一下 主子应用的sentry应该如何实践"}
+{"comments":38,"html_url":"https://github.com/umijs/qiankun/issues/1777","labels":[],"number":1777,"state":"open","title":"分享你的 demo [ Share your demo ]"}
+{"comments":38,"html_url":"https://github.com/umijs/qiankun/issues/947","labels":["out-of-scope"],"number":947,"state":"closed","title":"注册子应用后 主应用报错 [import-html-entry]: error occurs while executing entry script"}
+{"comments":35,"html_url":"https://github.com/umijs/qiankun/issues/400","labels":["out-of-scope"],"number":400,"state":"closed","title":"[Feature Request] 同域问题咨询"}
+{"comments":34,"html_url":"https://github.com/umijs/qiankun/issues/857","labels":["Need Reproduction"],"number":857,"state":"closed","title":"路由懒加载的子应用，切换时会出现样式丢失问题。"}
+{"comments":31,"html_url":"https://github.com/umijs/qiankun/issues/442","labels":["pr welcome"],"number":442,"state":"open","title":"[RFC] 2.0 文档计划"}
+{"comments":29,"html_url":"https://github.com/umijs/qiankun/issues/634","labels":[],"number":634,"state":"closed","title":"子服务使用element-ui:  Failed to execute 'getComputedStyle' on 'Window': parameter 1 is not of type 'Element'."}
+{"comments":28,"html_url":"https://github.com/umijs/qiankun/issues/2769","labels":["Need Reproduction"],"number":2769,"state":"closed","title":"[Feature Request] waf 会自动注入一个js，但是乾坤加载的时候报错"}
+{"comments":28,"html_url":"https://github.com/umijs/qiankun/issues/1555","labels":["performance"],"number":1555,"state":"closed","title":"[RFC]  qiankun的极致性能优化思路，与import-html-entry有关"}
+{"comments":28,"html_url":"https://github.com/umijs/qiankun/issues/1169","labels":[],"number":1169,"state":"closed","title":"在vue-router 生成的嵌套路由中的子路由页面中，加载子应用，初次加载正常，再次加载失败，刷新浏览器，重新恢复正常加载"}
+{"comments":27,"html_url":"https://github.com/umijs/qiankun/issues/2678","labels":[],"number":2678,"state":"closed","title":"[Task] qiankun webpack 插件"}
+{"comments":27,"html_url":"https://github.com/umijs/qiankun/issues/1320","labels":["performance"],"number":1320,"state":"closed","title":"接入qiankun 框架后,卡顿现象凸显的问题"}
+{"comments":27,"html_url":"https://github.com/umijs/qiankun/issues/1268","labels":["duplicate"],"number":1268,"state":"closed","title":"[Feature Request] 后期可以在文档中加入基于vite的配置指导吗?"}
+{"comments":27,"html_url":"https://github.com/umijs/qiankun/issues/7","labels":["question","FAQ"],"number":7,"state":"closed","title":"关于样式隔离"}
+{"comments":26,"html_url":"https://github.com/umijs/qiankun/issues/1963","labels":[],"number":1963,"state":"open","title":"[Feature Request] 关于样式隔离"}
+{"comments":25,"html_url":"https://github.com/umijs/qiankun/issues/1929","labels":[],"number":1929,"state":"closed","title":"Vue路由懒加载报错，ChunkLoadError: Loading chunk 0 failed，需要二次进入子应用或者在子应用中刷新才正常。"}
+{"comments":25,"html_url":"https://github.com/umijs/qiankun/issues/1241","labels":["Need Reproduction"],"number":1241,"state":"closed","title":"切换子应用时, 页面卡顿停滞问题是如何解决?以及loading只显示出一次"}
+{"comments":25,"html_url":"https://github.com/umijs/qiankun/issues/830","labels":["enhancement","good first issue"],"number":830,"state":"open","title":"[Feature Request] 关于子系统的热重载问题"}
+{"comments":25,"html_url":"https://github.com/umijs/qiankun/issues/217","labels":[],"number":217,"state":"closed","title":"vue项目里使用element-ui相对的字体未能成功加载"}
+{"comments":24,"html_url":"https://github.com/umijs/qiankun/issues/2679","labels":[],"number":2679,"state":"closed","title":"[Task] 微应用脚手架 cli"}
+{"comments":24,"html_url":"https://github.com/umijs/qiankun/issues/1448","labels":["Need Reproduction"],"number":1448,"state":"closed","title":" Set window.__SENTRY__ while sandbox destroyed or inactive in VOUCHER!"}
+{"comments":24,"html_url":"https://github.com/umijs/qiankun/issues/1280","labels":[],"number":1280,"state":"closed","title":"主应用加载子应用以后，在子页面中使用了子页面的router进行了一次页面跳转，子路由无法监听第一次浏览器的返回按钮引起的path变更"}
+{"comments":24,"html_url":"https://github.com/umijs/qiankun/issues/45","labels":[],"number":45,"state":"closed","title":"基于vue作为基座（main）的配置"}
+{"comments":23,"html_url":"https://github.com/umijs/qiankun/issues/578","labels":["bug"],"number":578,"state":"closed","title":"从子项目页面跳转到主项目自身的页面时，主项目页面的css未加载"}
+{"comments":23,"html_url":"https://github.com/umijs/qiankun/issues/39","labels":["enhancement"],"number":39,"state":"closed","title":"子项目之间如何通信"}
+{"comments":21,"html_url":"https://github.com/umijs/qiankun/issues/1453","labels":[],"number":1453,"state":"open","title":"官网的angular配置子应用报错：Expected to not be in Angular Zone, but it is!"}
+{"comments":21,"html_url":"https://github.com/umijs/qiankun/issues/452","labels":["pr welcome"],"number":452,"state":"open","title":"如何使用angular作为基座"}
+{"comments":21,"html_url":"https://github.com/umijs/qiankun/issues/17","labels":["pr welcome"],"number":17,"state":"closed","title":"子应用开发支持热更新？"}
+{"comments":20,"html_url":"https://github.com/umijs/qiankun/issues/1148","labels":[],"number":1148,"state":"open","title":"使用了module federation的子应用在qiankun中crash"}
+{"comments":20,"html_url":"https://github.com/umijs/qiankun/issues/467","labels":["Need Reproduction"],"number":467,"state":"closed","title":"如何在子项目访问完整window对象"}
+{"comments":19,"html_url":"https://github.com/umijs/qiankun/issues/1672","labels":[],"number":1672,"state":"open","title":"[Bug]使用dllplugin提取公共依赖后，导致不同子应用中的全局 filter、component、mixin 相互影响问题"}
+{"comments":19,"html_url":"https://github.com/umijs/qiankun/issues/1471","labels":[],"number":1471,"state":"open","title":"[Bug]微应用卸载后依然占用内存"}
+{"comments":19,"html_url":"https://github.com/umijs/qiankun/issues/1331","labels":["invalid"],"number":1331,"state":"closed","title":"Uncaught TypeError: application 'sub-app' died in status LOADING_SOURCE_CODE: Failed to fetch"}
+{"comments":19,"html_url":"https://github.com/umijs/qiankun/issues/812","labels":[],"number":812,"state":"closed","title":"子应用向body添加script标签失败"}
+{"comments":19,"html_url":"https://github.com/umijs/qiankun/issues/340","labels":["help wanted"],"number":340,"state":"open","title":"子项目为create-react-app，修改任意后,主项目报错"}
+{"comments":19,"html_url":"https://github.com/umijs/qiankun/issues/118","labels":[],"number":118,"state":"closed","title":"[Bug]似乎不支持hash路由"}
+{"comments":18,"html_url":"https://github.com/umijs/qiankun/issues/2683","labels":[],"number":2683,"state":"closed","title":"[Task] 3.0 官网文档更新"}
+{"comments":18,"html_url":"https://github.com/umijs/qiankun/issues/2547","labels":["out-of-scope"],"number":2547,"state":"closed","title":"问题 Wrapper element for XXX is not existed! 必现, sandbox.loose 设为 true 的办法并不完美，请问有无完美的办法？"}
+{"comments":17,"html_url":"https://github.com/umijs/qiankun/issues/2254","labels":[],"number":2254,"state":"open","title":"vue2作为主应用，使用vue3子应用时，在子应用中切换路由又回退时出现了url自动加上了undefined"}
+{"comments":17,"html_url":"https://github.com/umijs/qiankun/issues/2230","labels":[],"number":2230,"state":"open","title":"[Bug]点击浏览器的后退、前进，导致子应用挂载失败，报错信息：application 'xxx' died in status SKIP_BECAUSE_BROKEN"}
+{"comments":17,"html_url":"https://github.com/umijs/qiankun/issues/1734","labels":["Need Reproduction"],"number":1734,"state":"closed","title":"[BUG]- 手动卸载子应用再挂载回去会失败"}
+{"comments":17,"html_url":"https://github.com/umijs/qiankun/issues/1316","labels":[],"number":1316,"state":"closed","title":"关于样式隔离的疑问——开启沙箱后，子应用中挂载到ducument.body的组件样式无法生效"}
+{"comments":17,"html_url":"https://github.com/umijs/qiankun/issues/1291","labels":["Need Reproduction"],"number":1291,"state":"closed","title":"angular10作为主应用页面如果切换的比较快会出现路由不停的跳转进入死循环"}
+{"comments":17,"html_url":"https://github.com/umijs/qiankun/issues/694","labels":[],"number":694,"state":"closed","title":"子应用接口调用报404是怎么回事"}
+{"comments":17,"html_url":"https://github.com/umijs/qiankun/issues/110","labels":[],"number":110,"state":"closed","title":"开启沙箱模式会导致子应用的全局事件监听丢失，比如子项目需要监听url地址变更pushstate事件等。"}
+{"comments":17,"html_url":"https://github.com/umijs/qiankun/issues/31","labels":[],"number":31,"state":"open","title":"Who uses qiankun?[谁在用 qiankun] 🎉🎉🎉"}
+{"comments":16,"html_url":"https://github.com/umijs/qiankun/issues/2380","labels":[],"number":2380,"state":"open","title":"[Feature Request] Angular微前端框架子应用性能慢对主应用的影响"}
+{"comments":16,"html_url":"https://github.com/umijs/qiankun/issues/1804","labels":["duplicate"],"number":1804,"state":"closed","title":"更改主应用代码 ，保存，报错 Cannot read properties of undefined (reading 'iframeReady')，子应用不显示"}
+{"comments":16,"html_url":"https://github.com/umijs/qiankun/issues/1715","labels":[],"number":1715,"state":"open","title":"退出所有子应用时，如何彻底卸载子应用以释放内存，再次进入时让它重新走bootstrap而不是mount"}
+{"comments":16,"html_url":"https://github.com/umijs/qiankun/issues/1507","labels":["Need Reproduction"],"number":1507,"state":"closed","title":"子应用切换导致路由错误"}
+{"comments":16,"html_url":"https://github.com/umijs/qiankun/issues/1361","labels":["out-of-scope"],"number":1361,"state":"closed","title":"[Bug]主应用和子应用使用不同版本的vue后路由切换报错"}
+{"comments":16,"html_url":"https://github.com/umijs/qiankun/issues/915","labels":["question"],"number":915,"state":"closed","title":"qiankun中import-html-entry对于html页面url的处理"}
+{"comments":16,"html_url":"https://github.com/umijs/qiankun/issues/730","labels":[],"number":730,"state":"closed","title":"[Feature Request] 加载子应用禁用缓存"}
+{"comments":16,"html_url":"https://github.com/umijs/qiankun/issues/627","labels":[],"number":627,"state":"open","title":"[Feature Request] qiankun 如何复用公共依赖"}
+{"comments":16,"html_url":"https://github.com/umijs/qiankun/issues/395","labels":["duplicate"],"number":395,"state":"closed","title":"子项目热加载问题"}
+{"comments":15,"html_url":"https://github.com/umijs/qiankun/issues/2845","labels":[],"number":2845,"state":"open","title":"[Bug]子应用加载过程中容器销毁了，重新进入页面加载会失败"}
+{"comments":15,"html_url":"https://github.com/umijs/qiankun/issues/2176","labels":["Need Reproduction"],"number":2176,"state":"closed","title":"2.4.5版本以后的一个修改导致了如果默认打开的URL是子应用，切换路由回主应用时CSS会不加载"}
+{"comments":15,"html_url":"https://github.com/umijs/qiankun/issues/1812","labels":[],"number":1812,"state":"open","title":"子应用不能正常使用vue-pdf"}
+{"comments":15,"html_url":"https://github.com/umijs/qiankun/issues/1533","labels":["pr welcome"],"number":1533,"state":"open","title":"[Bug] react-jss 非首个样式使用 node.parent.insertBefore 插入，dynamicStyleSheetElements无法记录相应style"}
+{"comments":15,"html_url":"https://github.com/umijs/qiankun/issues/1421","labels":[],"number":1421,"state":"open","title":"请教下如何让qiankun 提取公共模块 这个问题有人问了，但是我这边问的比较简单明了，请解答谢谢"}
+{"comments":15,"html_url":"https://github.com/umijs/qiankun/issues/1174","labels":["bug"],"number":1174,"state":"closed","title":"[BUG] getTargetValue的缓存机制导致window上函数的this指向错误"}
+{"comments":15,"html_url":"https://github.com/umijs/qiankun/issues/1093","labels":[],"number":1093,"state":"closed","title":"yarn examples:install 安装报错"}
+{"comments":15,"html_url":"https://github.com/umijs/qiankun/issues/1073","labels":["duplicate"],"number":1073,"state":"closed","title":"[Bug]页面刷新会出现内存泄露"}
+{"comments":15,"html_url":"https://github.com/umijs/qiankun/issues/581","labels":[],"number":581,"state":"open","title":"提取公共依赖 doc"}
+{"comments":15,"html_url":"https://github.com/umijs/qiankun/issues/565","labels":["Need Reproduction"],"number":565,"state":"closed","title":"IE11 对象不支持此操作"}
+{"comments":15,"html_url":"https://github.com/umijs/qiankun/issues/115","labels":[],"number":115,"state":"closed","title":"webpack4+vue项目使用乾坤项目报died in status LOADING_SOURCE_CODE"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/2560","labels":[],"number":2560,"state":"open","title":"有没有遇到部署线上报Failed to load module script: Expected a JavaScript module script but the server responded with a MIME type of \"text/html\". Strict MIME type checking is enforced for module scripts per HTML spec."}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/2145","labels":["duplicate","Need Reproduction"],"number":2145,"state":"closed","title":"主应用动态添加的style被算到了子应用中，子应用被unmount后，style也没有了。"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/1750","labels":["duplicate","out-of-scope"],"number":1750,"state":"closed","title":"vue子应用，用push方法跳转页面，然后再点主页面跳转会报错。"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/1550","labels":[],"number":1550,"state":"closed","title":"项目启动后主应用如何获取子应用的js文件"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/1523","labels":["Need Reproduction"],"number":1523,"state":"closed","title":"在特定情况activeRule钩子中返false，但是还是会执行微应用对应页面js代码"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/1301","labels":["Need Reproduction"],"number":1301,"state":"closed","title":"微应用内部路由切换，DOM渲染慢，页面呈现卡顿现象，但是微应用独立运行时切换速度正常"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/824","labels":[],"number":824,"state":"closed","title":"已开发得Vue，如何在子路由中使用qiankun，引入别的Vue项目"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/701","labels":["bug"],"number":701,"state":"closed","title":"IE11无法启动,[import-html-entry] Here is no \"fetch\" on the window env, you need to polyfill it"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/617","labels":["Need Reproduction"],"number":617,"state":"closed","title":"[Bug]结合 styled components 使用时 dynamicHeadAppend 存在缺陷"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/585","labels":["invalid"],"number":585,"state":"closed","title":"[Bug]主应用进入子应用，点击浏览器返回按钮返回主应用，主应用空白"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/518","labels":["enhancement"],"number":518,"state":"open","title":"[RFC] loadMicroApp API 支持同名微应用缓存"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/310","labels":[],"number":310,"state":"closed","title":"[Bug]内网深信服网管给子项目注入了cookie/flash.js，导致子系统加载失败"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/52","labels":[],"number":52,"state":"closed","title":"clearInterval 是否可以做的更加灵活"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/35","labels":[],"number":35,"state":"closed","title":"@umijs/plugin-qiankun使用问题，求解答"}
+{"comments":14,"html_url":"https://github.com/umijs/qiankun/issues/2748","labels":["out-of-scope"],"number":2748,"state":"closed","title":"主应用中跳转路由（都是子应用的activeRule的路径），子应用总是先卸载再加载"}
+{"comments":13,"html_url":"https://github.com/umijs/qiankun/issues/1953","labels":["Need Reproduction"],"number":1953,"state":"closed","title":"[Bug] 关于子应用 js chunk 按需加载，出现 Loading chunk 。。。failed"}
+{"comments":13,"html_url":"https://github.com/umijs/qiankun/issues/1816","labels":["out-of-scope"],"number":1816,"state":"closed","title":"[Bug]微应用文件跟新后，访问的还是旧版文件"}
+{"comments":13,"html_url":"https://github.com/umijs/qiankun/issues/1175","labels":["performance"],"number":1175,"state":"closed","title":"[Feature Request] 在沙盒里面对 document 也做代理会不会更好？"}
+{"comments":13,"html_url":"https://github.com/umijs/qiankun/issues/981","labels":[],"number":981,"state":"open","title":"[Feature Request] 希望提供可后处理css资源的参数，类似getTemplate参数可处理html模板"}
+{"comments":13,"html_url":"https://github.com/umijs/qiankun/issues/943","labels":[],"number":943,"state":"open","title":"子应用是一个多页面项目，基座的entry该如何配置"}
+{"comments":13,"html_url":"https://github.com/umijs/qiankun/issues/874","labels":[],"number":874,"state":"closed","title":"最低支持IE几？"}
+{"comments":13,"html_url":"https://github.com/umijs/qiankun/issues/873","labels":[],"number":873,"state":"closed","title":"[Bug]主应用在部署后无法加载资源，没有触发资源请求，没有报错，本地正常"}
+{"comments":13,"html_url":"https://github.com/umijs/qiankun/issues/517","labels":[],"number":517,"state":"closed","title":"主应用使用vue，并且使用了路由懒加载"}
+{"comments":13,"html_url":"https://github.com/umijs/qiankun/issues/373","labels":["out-of-scope"],"number":373,"state":"closed","title":"[Bug]子应用之间切换报错"}
+{"comments":13,"html_url":"https://github.com/umijs/qiankun/issues/178","labels":[],"number":178,"state":"closed","title":"主应用与子应用间统一登录问题"}
+{"comments":13,"html_url":"https://github.com/umijs/qiankun/issues/64","labels":[],"number":64,"state":"closed","title":"[Bug]vue-cli3生产部署时发现的问题,并附带临时解决方法"}

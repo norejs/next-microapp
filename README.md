@@ -57,3 +57,7 @@ Open http://127.0.0.1:4311/ and switch between cross-origin messages and same-or
 Verified scope includes React 19, React Router 7 Declarative, same-origin trusted Portal and same-site cross-origin embedding in Chromium and Playwright WebKit. Safari devices, cross-site identity providers, React Router Data Mode, and Next.js router adapters have separate verification requirements. The host and child still own deployment and business authorization.
 
 [SDK API](packages/iframe-sdk/README.md) · [Requirements](docs/requirements.md) · [Specification](docs/iframe-spec.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
+
+## Compatibility
+
+See the [React compatibility suite and upstream issue review](docs/compatibility/README.md).
