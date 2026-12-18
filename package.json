@@ -12,7 +12,8 @@
     "test:package": "node --input-type=module -e 'import { verifyPackedConsumer } from \"./experiments/iframe-render/verify-packed.mjs\"; await verifyPackedConsumer()'",
     "demo": "npm --prefix experiments/iframe-render run demo",
     "pack:release": "node experiments/iframe-render/package-release.mjs",
-    "test:compatibility": "node experiments/compatibility/verify.mjs"
+    "test:compatibility": "node experiments/compatibility/verify.mjs",
+    "demo:compatibility": "node experiments/compatibility/preview.mjs"
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",
@@ -24,7 +25,6 @@
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "ra-data-fakerest": "^5.15.9",
     "react": "19.3.1",
     "react-admin": "^5.15.9",
     "react-dom": "19.3.1",

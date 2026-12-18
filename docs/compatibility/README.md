@@ -14,12 +14,12 @@
 | [Wujie #71](https://github.com/Tencent/wujie/issues/71) 跨源访问 | iframe 原生同源策略仍适用，消息走 SDK。第三方服务可以主动禁止嵌入。React Admin 官方演示入口响应带有 X-Frame-Options: SAMEORIGIN。 |
 | 富文本、地图、编辑器、后台回收、长时内存 | 需要独立测试。现有验收不覆盖这些场景。 |
 
-## 外部应用与组件库
+## React 验收案例
 
-从仓库根目录运行 `npm run test:compatibility`。商品管理使用 React Admin、MUI 和内存数据源，验证列表路由、详情编辑、选择器、等待保存和卸载后重新进入。宿主路由联动和 Portal 由既有 connected 用例覆盖。
+运行 `npm run demo:compatibility` 启动可交互预览。运行 `npm run test:compatibility` 回归生产构建。CI 使用 `--local-only` 跳过外部站点。安装 Playwright Firefox 后可用 `npm run test:compatibility -- --firefox` 增加 Firefox。
 
-Chromium 和 WebKit 均通过 React Admin 5.15.9 / MUI 9.6.0 的生产构建验收。宿主需明确给 iframe 设置工作区宽度，案例使用 `width: 100%`。数据源为内存实现，切出后重建实例会恢复种子数据。非模拟 API 的权限与发布回滚由仓库现有 HTTP 验收覆盖。
-
-两种浏览器也通过 [React TodoMVC](https://todomvc.com/examples/react/dist/) 原样跨源接入，验证新增、完成和筛选，宿主 URL 保持原值。默认测试访问该外部站点。CI 用 `npm run test:compatibility -- --local-only` 跑本地生产构建，避免外部站点故障影响回归结果。
-
-当前样本覆盖两套 React 应用。复杂控件库与 connected 模式的组合、Next.js 路由适配、Firefox、真实跨站登录和长期运行属于待验证范围。
+- 商品工作区采用 React Admin、MUI 和 Minister connected 模式。宿主与子应用在不同端口运行。宿主拥有商品路由前缀，React Admin 使用 SDK 的 React Router 上下文。
+- 宿主通过共享状态同步明暗主题，使用能力调用返回共享元数据选择结果。商品下拉和抽屉在子应用中渲染，元数据弹层由宿主渲染。测试检查计算样式、表单状态、弹层清理和焦点返回。
+- 保存调用子应用的 HTTP API，写入测试服务的内存数据，子应用用事件通知宿主。测试检查请求 origin，并从重新挂载的商品列表确认保存结果。测试还会中断子应用入口请求，再用工作区的重试按钮恢复。重启服务会恢复种子数据。
+- [React TodoMVC](https://todomvc.com/examples/react/dist/) 以原样部署 URL 接入，验证新增、完成和筛选。
+- 独立发布 A → B → A、会话与权限、自动高度和同源 Portal 由仓库既有验收覆盖。当前商品案例使用本地测试服务。
