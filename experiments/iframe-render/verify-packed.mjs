@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict'
+import { execFile as execFileCallback } from 'node:child_process'
+import { cp, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
+import { verifyRelease } from './verify-release.mjs'
+
+const execFile = promisify(execFileCallback)
+const require = createRequire(import.meta.url)
+const sdkDirectory = fileURLToPath(new URL('../../packages/iframe-sdk/', import.meta.url))
+const name = '@norejs/next-microapp'
+
+async function pack(source, directory) {
+  const { stdout } = await execFile('npm', ['pack', '--json', '--offline', '--ignore-scripts', source], { cwd: directory })
+  const [artifact] = JSON.parse(stdout)
+  return join(directory, artifact.filename)
+}
+
+async function installPacked(directory, archives) {
+  await execFile('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund',
+    '--no-package-lock', ...archives], { cwd: directory })
+}
+
+export async function verifyPackedConsumer({ archive, browser = false } = {}) {
+  const directory = await mkdtemp(join(await realpath(tmpdir()), 'minister-packed-'))
+  try {
+    const sdkArchive = archive ?? await pack(sdkDirectory, directory)
+    await writeFile(join(directory, 'package.json'), JSON.stringify({ name: 'minister-packed-consumer',
+      type: 'module', private: true }))
+    const sdkInstallPath = join(directory, 'node_modules', name)
+    await installPacked(directory, [sdkArchive])
+    await execFile(process.execPath, ['--input-type=module', '-e', `
+      import assert from 'node:assert/strict'
+      import { connectMinister } from '${name}'
+      assert.throws(() => import.meta.resolve('react'), { code: 'ERR_MODULE_NOT_FOUND' })
+      globalThis.window = new EventTarget()
+      window.parent = window
+      const client = connectMinister()
+      assert.equal(client.embedded, false)
+      assert.equal(client.getSnapshot().status, 'disconnected')
+      client.dispose()
+    `], { cwd: directory })
+    await rm(join(directory, 'node_modules'), { recursive: true, force: true })
+
+    const dependencies = ['react', 'react-dom', 'scheduler', 'react-router', 'cookie',
+      'set-cookie-parser', '@types/react', 'csstype']
+    const dependenciesPacked = []
+    const lock = require('../../package-lock.json')
+    for (const dependency of dependencies) {
+      const artifact = lock.packages['node_modules/' + dependency]
+      dependenciesPacked.push(await pack(artifact.resolved, directory))
+    }
+    await installPacked(directory, [sdkArchive, ...dependenciesPacked])
+    assert.equal(await realpath(sdkInstallPath), join(await realpath(directory), 'node_modules', name))
+
+    await execFile(process.execPath, ['--input-type=module', '-e', `
+      import assert from 'node:assert/strict'
+      import { connectMinister } from '${name}'
+      import { MinisterApp, MinisterOutlet, MinisterProvider, MinisterWrap, useMinisterState } from '${name}/react'
+      import { createPathnameController, MinisterRouter } from '${name}/router'
+      for (const value of [connectMinister, MinisterApp, MinisterOutlet, MinisterProvider,
+        MinisterWrap, useMinisterState, createPathnameController, MinisterRouter]) {
+        assert.equal(typeof value, 'function')
+      }
+    `], { cwd: directory })
+
+    await writeFile(join(directory, 'consumer.tsx'), `
+      import React from 'react'
+      import { connectMinister } from '${name}'
+      import { MinisterApp, MinisterOutlet, MinisterProvider, MinisterWrap, useMinisterState } from '${name}/react'
+      import { createPathnameController, MinisterRouter } from '${name}/router'
+      const client = connectMinister({ hostOrigin: 'https://host.example' })
+      const controller = createPathnameController(window)
+      const routing = controller.delegate({ base: '/catalog' })
+      function Host() {
+        return <MinisterProvider>
+          <MinisterOutlet name="modal" onContainer={element => element?.focus()} />
+          <MinisterApp
+            url="https://child.example"
+            path={routing.childPath(controller.getSnapshot())}
+            onNavigate={routing.onNavigate}
+            mode="connected"
+            sharedState={{ permissions: ['read'] }}
+            capabilities={{ check(value, { signal }) { return signal.aborted ? null : value } }}
+            onStatus={status => Promise.resolve(status.instanceId)}
+          />
+        </MinisterProvider>
+      }
+      function Child() {
+        const snapshot = useMinisterState(client)
+        void client.invoke('check', null, { signal: new AbortController().signal })
+        return <MinisterRouter client={client} route={{ path: snapshot.route ?? '/' }}>
+          <MinisterWrap outlet="modal">{target => target.tagName}</MinisterWrap>
+        </MinisterRouter>
+      }
+      void [Host, Child]
+      // @ts-expect-error Shared state accepts JSON values only.
+      const invalid = <MinisterApp url="https://child.example" sharedState={{ now: new Date() }} />
+      void invalid
+    `)
+    const typescriptDirectory = dirname(require.resolve('typescript/package.json'))
+    await execFile(process.execPath, [join(typescriptDirectory, 'bin', 'tsc'), '--noEmit',
+      '--strict', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--jsx', 'react-jsx',
+      'consumer.tsx'], { cwd: directory })
+    console.log('packed SDK exports, declarations and no-React standalone client passed')
+    if (browser) {
+      const fixtureRoot = join(directory, 'consumer')
+      await cp(new URL('./release-fixture/', import.meta.url), fixtureRoot, { recursive: true })
+      await verifyRelease({ fixtureRoot })
+    }
+  } catch (error) {
+    if (error.stdout || error.stderr) console.error(error.stdout, error.stderr)
+    throw error
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+}

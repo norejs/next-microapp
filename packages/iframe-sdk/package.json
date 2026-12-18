@@ -1,0 +1,63 @@
+{
+  "name": "@norejs/next-microapp",
+  "version": "0.1.0-beta.1",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./client.d.ts",
+      "default": "./client.js"
+    },
+    "./react": {
+      "types": "./react.d.ts",
+      "default": "./react.js"
+    },
+    "./router": {
+      "types": "./router.d.ts",
+      "default": "./router.js"
+    }
+  },
+  "peerDependencies": {
+    "react": ">=18 <20",
+    "react-dom": ">=18 <20",
+    "react-router": ">=7 <8"
+  },
+  "types": "./client.d.ts",
+  "peerDependenciesMeta": {
+    "react-router": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "description": "Iframe micro-frontend SDK with React host and React Router adapters",
+  "files": [
+    "client.js",
+    "client.d.ts",
+    "host.js",
+    "react.js",
+    "react.d.ts",
+    "router.js",
+    "router.d.ts",
+    "wire.js"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/norejs/next-microapp.git",
+    "directory": "packages/iframe-sdk"
+  },
+  "homepage": "https://github.com/norejs/next-microapp#readme",
+  "bugs": {
+    "url": "https://github.com/norejs/next-microapp/issues"
+  },
+  "keywords": [
+    "micro-frontend",
+    "iframe",
+    "react",
+    "routing"
+  ]
+}

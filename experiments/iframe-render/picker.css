@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #183147;
+  --color-popover: #ffffff;
+  --color-input: #a5bdc8;
+  --color-accent: #e1f1f3;
+  --color-ring: #257baa;
+  --color-primary: #075b66;
+}
+
+:host > div {
+  color: var(--color-foreground, #183147);
+  font: 16px/1.5 system-ui, sans-serif;
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<!--minister-origins-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minister iframe 渲染实验</title>
+<style>
+:root { color-scheme: light; font: 16px/1.5 system-ui,sans-serif; color: #183147; background: #edf3f6; }
+body { margin: 0; min-height: 100vh; display: grid; grid-template: auto 1fr / minmax(130px, 210px) 1fr; }
+header { grid-column: 1 / -1; padding: 16px 24px; background: #153d51; color: white; }
+nav { background: white; padding: 18px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+main { padding: clamp(16px,4vw,48px); min-width: 0; }
+h1 { margin-top: 0; }
+button { font: inherit; padding: 8px 12px; color: #183147; background: white; border: 1px solid #a5bdc8; border-radius: 8px; cursor: pointer; }
+button[aria-pressed=true] { background: #d8edf1; }
+iframe { display: block; width: 100%; min-height: 235px; border: 1px solid #a5bdc8; border-radius: 12px; background: white; }
+:focus-visible { outline: 3px solid #257baa; outline-offset: 2px; }
+</style>
+<div id="app"></div>
+<style>#app { display: contents; }</style>
+<script type="module" src="/host.jsx"></script>
+</html>
