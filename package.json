@@ -13,7 +13,8 @@
     "demo": "npm --prefix experiments/iframe-render run demo",
     "pack:release": "node experiments/iframe-render/package-release.mjs",
     "test:compatibility": "node experiments/compatibility/verify.mjs",
-    "demo:compatibility": "node experiments/compatibility/preview.mjs"
+    "demo:compatibility": "node experiments/compatibility/preview.mjs",
+    "test:risks": "node experiments/compatibility/verify-risks.mjs"
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",

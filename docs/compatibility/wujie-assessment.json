@@ -101,8 +101,8 @@
     "number": 391,
     "scenario": "同名应用多标签保活与切换失败",
     "status": "gap",
-    "assessment": "多实例通信与 Portal 已验证，宿主可以定义实例身份。多页签保活和激活/停用策略仍由业务实现。",
-    "evidence": "react.js MinisterApp、experiments/iframe-render/verify-runtime.mjs"
+    "assessment": "双引擎验证宿主隐藏但保留两个 iframe 时，草稿分别保留；卸载后重开草稿清空。保活、激活、淘汰策略仍由宿主管理。",
+    "evidence": "experiments/compatibility/verify-risks.mjs"
   },
   {
     "number": 326,
@@ -206,8 +206,8 @@
     "number": 947,
     "scenario": "子弹窗下拉被宿主菜单盖住",
     "status": "shared",
-    "assessment": "iframe 中浮层无法越过 iframe 绘制边界。需要覆盖导航时，跨源走宿主渲染能力；受信任同源应用可显式挂 Portal。",
-    "evidence": "experiments/compatibility/verify.mjs、experiments/iframe-render/verify.mjs"
+    "assessment": "跨源浮层无法越过 iframe 绘制边界。双引擎通过宿主命中测试复现裁剪；使用 SDK 调用宿主渲染后，同一坐标被宿主浮层接管。受信任同源应用可另外使用显式 Portal。",
+    "evidence": "experiments/compatibility/verify-risks.mjs、experiments/iframe-render/verify.mjs"
   },
   {
     "number": 842,
@@ -318,8 +318,8 @@
     "number": 329,
     "scenario": "宿主 history.state 被直接替换导致路由告警",
     "status": "gap",
-    "assessment": "示例的 createPathnameController 管理自己的历史并写入 null。已有独立路由器的宿主应采用其导航 API 实现接入，不具备自动兼容该框架私有 history.state 的保证。",
-    "evidence": "packages/iframe-sdk/router.js、docs/integration.md"
+    "assessment": "双引擎复现 createPathnameController 替换时写入 null。宿主改用自身 React Router 导航接口后，详情 query/hash 和宿主历史状态在前进后退时正确恢复。",
+    "evidence": "experiments/compatibility/verify-risks.mjs、packages/iframe-sdk/router.js"
   },
   {
     "number": 311,
@@ -353,8 +353,8 @@
     "number": 585,
     "scenario": "多标签分别保活，关闭标签后重新进入",
     "status": "gap",
-    "assessment": "商品示例切出即卸载，回到工作区会新建文档。宿主自行保留 iframe 可留住 DOM，不过 SDK 没有按标签缓存、激活或清除的策略。",
-    "evidence": "experiments/compatibility/verify.mjs 的卸载断言、packages/iframe-sdk/react.d.ts"
+    "assessment": "双引擎验证宿主隐藏而保留实例时两份草稿各自保留，关闭实例后草稿清空。SDK 暂无通用的页签缓存与淘汰策略。",
+    "evidence": "experiments/compatibility/verify-risks.mjs"
   },
   {
     "number": 532,
@@ -465,8 +465,8 @@
     "number": 335,
     "scenario": "iframe 内 Cookie 鉴权",
     "status": "shared",
-    "assessment": "已有同站双端口 HttpOnly Cookie、过期及权限拒绝用例。真正跨站的第三方 Cookie、存储分区与 IdP 回调还会影响登录。",
-    "evidence": "experiments/iframe-render/verify-release.mjs"
+    "assessment": "本地 HTTPS 跨站测试中，Lax 在两种浏览器中均未发送。None 在 Chromium 发送并得到 200，WebKit 未发送并得到 401。目标 IdP、跨站策略与移动端仍需独立验收。",
+    "evidence": "experiments/compatibility/verify-risks.mjs、experiments/iframe-render/verify-release.mjs"
   },
   {
     "number": 324,
@@ -542,8 +542,8 @@
     "number": 881,
     "scenario": "多实例空闲数小时的内存持续增长",
     "status": "unknown",
-    "assessment": "现有测试检查卸载后 DOM 和连接回收；浏览器堆、Worker、iframe 历史及宿主引用的长时间回收没有测量数据。",
-    "evidence": "experiments/iframe-render/verify-runtime.mjs；缺少长时堆采样"
+    "assessment": "新增双引擎循环挂载回归与 Chromium GC 后堆和 DOM 采样。数小时空闲、后台回收和复杂子应用仍未测。",
+    "evidence": "experiments/compatibility/verify-risks.mjs、docs/compatibility/focused-risks.md"
   },
   {
     "number": 832,
@@ -675,8 +675,8 @@
     "number": 725,
     "scenario": "子应用弹窗以子应用窗口而非宿主窗口为边界",
     "status": "shared",
-    "assessment": "iframe 文档内浏览器按子视口定位，工作区上方的弹层由宿主能力或受信任同源 Portal 渲染。已有两种实现的交互和清理证据。",
-    "evidence": "experiments/compatibility/verify.mjs、experiments/iframe-render/verify.mjs"
+    "assessment": "双引擎命中测试确认子应用浮层受 iframe 裁剪。覆盖顶层的共享操作可以调用宿主渲染。",
+    "evidence": "experiments/compatibility/verify-risks.mjs"
   },
   {
     "number": 592,
@@ -696,7 +696,7 @@
     "number": 529,
     "scenario": "卸载后 DOM 被移除但 JS VM 内存不下降",
     "status": "unknown",
-    "assessment": "已验证连接与 Portal 清理；移除 DOM 不能作为 GC 已完成的证据。应另测循环挂载、卸载与稳定后的进程及堆内存。",
-    "evidence": "experiments/iframe-render/verify-runtime.mjs；缺少堆与进程内存测量"
+    "assessment": "新增 Chromium GC 后的文档、节点、监听器与堆采样。结果覆盖短时循环，无法替代进程 RSS、长期和复杂应用内存验证。",
+    "evidence": "experiments/compatibility/verify-risks.mjs、docs/compatibility/focused-risks.md"
   }
 ]
