@@ -29,9 +29,10 @@ export interface PathnameController {
 export function createPathnameController(browser?: Window): PathnameController
 
 export interface MinisterRouterProps {
-  client: Pick<MinisterClient, 'embedded' | 'navigate' | 'go'>
+  client: Pick<MinisterClient, 'embedded' | 'navigate' | 'go'> & Partial<Pick<MinisterClient, 'urls'>>
   route: { path: string; action?: MinisterRouteUpdate['action']; revision?: number }
   documentBase?: string
+  /** Override the default from client.urls.permalink. */
   permalink?(path: string): string
   children?: ReactNode
 }

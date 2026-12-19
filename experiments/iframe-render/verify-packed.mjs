@@ -38,9 +38,17 @@ export async function verifyPackedConsumer({ archive, browser = false } = {}) {
       assert.throws(() => import.meta.resolve('react'), { code: 'ERR_MODULE_NOT_FOUND' })
       globalThis.window = new EventTarget()
       window.parent = window
-      const client = connectMinister()
+      window.location = new URL('https://child.example/workspace/products/1')
+      const client = connectMinister({
+        hostOrigin: 'https://host.example',
+        urls: { hostBase: '/catalog', assetBase: '/media', apiBase: '/api' },
+      })
       assert.equal(client.embedded, false)
       assert.equal(client.getSnapshot().status, 'disconnected')
+      assert.equal(client.urls.asset('./item.png'), 'https://child.example/media/item.png')
+      assert.equal(client.urls.api('./catalog/1'), 'https://child.example/api/catalog/1')
+      assert.equal(client.urls.permalink('/products/1?tag=one&tag=two#details'),
+        'https://host.example/catalog/products/1?tag=one&tag=two#details')
       client.dispose()
     `], { cwd: directory })
     await rm(join(directory, 'node_modules'), { recursive: true, force: true })
@@ -72,12 +80,17 @@ export async function verifyPackedConsumer({ archive, browser = false } = {}) {
       import { connectMinister } from '${name}'
       import { MinisterApp, MinisterOutlet, MinisterProvider, MinisterWrap, useMinisterState } from '${name}/react'
       import { createPathnameController, MinisterRouter } from '${name}/router'
-      const client = connectMinister({ hostOrigin: 'https://host.example' })
+      const client = connectMinister({ hostOrigin: 'https://host.example', urls: {
+        hostBase: '/catalog', assetBase: '/media', apiBase: new URL('https://child.example/api/'),
+      } })
       const controller = createPathnameController(window)
       const routing = controller.delegate({ base: '/catalog' })
       function Host() {
         return <MinisterProvider>
-          <MinisterOutlet name="modal" onContainer={element => element?.focus()} />
+          <MinisterOutlet name="modal" isolateInstances onContainer={element => element?.focus()} />
+          <MinisterApp url="/apps/inventory" nativeRouting={{ base: '/inventory', fallback: '/items',
+            onChange(childPath, hostPath) { void [childPath, hostPath] },
+          }} />
           <MinisterApp
             url="https://child.example"
             path={routing.childPath(controller.getSnapshot())}
@@ -92,8 +105,9 @@ export async function verifyPackedConsumer({ archive, browser = false } = {}) {
       function Child() {
         const snapshot = useMinisterState(client)
         void client.invoke('check', null, { signal: new AbortController().signal })
+        void fetch(client.urls.api('catalog?tag=one'))
         return <MinisterRouter client={client} route={{ path: snapshot.route ?? '/' }}>
-          <MinisterWrap outlet="modal">{target => target.tagName}</MinisterWrap>
+          <MinisterWrap outlet="modal">{target => <img src={client.urls.asset('item.png')} alt={target.tagName} />}</MinisterWrap>
         </MinisterRouter>
       }
       void [Host, Child]

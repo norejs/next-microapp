@@ -1,12 +1,16 @@
-# Next Micro App
+# Minister Frame
 
-Next Micro App embeds independently deployed web applications as components. It uses an iframe for the child application and an SDK for routing, sizing, communication, shared state, and host-rendered overlays. The host owns its navigation and can delegate a URL prefix to the child. The child keeps its build, backend, and native document.
+Minister Frame embeds independently deployed web applications as components. It uses an iframe for the child application and an SDK for routing, sizing, communication, shared state, and host-rendered overlays. The host owns its navigation and can delegate a URL prefix to the child. The child keeps its build, backend, and native document.
 
-**Version 0.1.0-beta.2** is the current installable release candidate. The SDK is framework-independent at its client entry. React host components and a React Router 7 Declarative adapter are available as separate entry points. The intended npm name is `@norejs/next-microapp`. Install the verified tarball until the package is published.
+**Version 0.1.0-beta.2** is the first public preview. The SDK client is framework-independent. React host components and a React Router 7 Declarative adapter are available as separate entry points.
+
+![Minister Frame architecture](docs/architecture.svg)
+
+[Illustrated architecture and integration](docs/architecture.html) (download to open offline) · [Protocol](docs/iframe-spec.md) · [Changelog](CHANGELOG.md)
 
 ## Install and embed
 
-Build the release artifact from this repository:
+Install the verified `@norejs/next-microapp` tarball from [GitHub Releases](https://github.com/norejs/next-microapp/releases), or build it from source:
 
 ```sh
 npm ci
@@ -19,6 +23,8 @@ In a consuming project:
 ```sh
 npm install /absolute/path/to/dist/norejs-next-microapp-0.1.0-beta.2.tgz
 ```
+
+When the version is available on npm, use `npm install @norejs/next-microapp@0.1.0-beta.2`.
 
 A React host can mount an existing app without any child SDK:
 
@@ -61,3 +67,5 @@ Verified scope includes React 19, React Router 7 Declarative, same-origin truste
 ## Compatibility
 
 See the [React compatibility suite and upstream issue review](docs/compatibility/README.md).
+
+[ESMApp](https://github.com/norejs/ESMApp) is the separate full-stack SSR option for applications that adopt the fragment and ESM contract at build time.

@@ -4,13 +4,14 @@ export function compatibilityFixture() {
     name: 'Product ' + String(index + 1).padStart(2, '0'),
     status: index % 2 ? 'draft' : 'active',
     metadata: '',
+    thumbnail: './product-placeholder.png',
   }))
   return {
     name: 'compatibility-fixture',
     configurePreviewServer(server) {
       server.middlewares.use(async (request, response, next) => {
         const url = new URL(request.url, 'http://localhost')
-        if (/^\/(catalog(?:\/.*)?|overview|tasks|frame\/catalog\/[^/]+(?:\/.*)?)$/.test(url.pathname)) {
+        if (/^\/(catalog(?:\/.*)?|overview|tasks|external-tasks|frame\/catalog\/[^/]+(?:\/.*)?|native(?:\/.*)?|frame\/native\/catalog(?:\/.*)?)$/.test(url.pathname)) {
           request.url = '/experiments/compatibility/index.html' + url.search
           return next()
         }
@@ -33,8 +34,12 @@ export function compatibilityFixture() {
         }
         if (!product) return send(404, { message: 'Product not found' })
         if (request.method === 'GET') return send(200, { data: product })
-        if (request.method !== 'PUT') return send(405, { message: 'Method unsupported' })
         if (request.headers['sec-fetch-site'] === 'cross-site') return send(403, { message: 'Origin denied' })
+        if (request.method === 'DELETE') {
+          products.splice(products.indexOf(product), 1)
+          return send(200, { data: product })
+        }
+        if (request.method !== 'PUT') return send(405, { message: 'Method unsupported' })
         try {
           let body = ''
           for await (const chunk of request) {

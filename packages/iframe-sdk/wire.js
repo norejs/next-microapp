@@ -6,12 +6,16 @@ export function token() {
   return Array.from(globalThis.crypto.getRandomValues(new Uint32Array(4))).join('-')
 }
 
-export function httpOrigin(url, base) {
-  const target = new URL(url, base)
-  if (target.protocol !== 'https:' && target.protocol !== 'http:') {
+export function httpUrl(value, base) {
+  const url = new URL(value, base)
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
     throw new TypeError('Expected an HTTP(S) URL')
   }
-  return target.origin
+  return url
+}
+
+export function httpOrigin(url, base) {
+  return httpUrl(url, base).origin
 }
 
 export function isToken(value) {
@@ -60,6 +64,13 @@ export function isRoute(path) {
     return !/%(?:2f|5c|[01][0-9a-f]|7f)/i.test(current)
       && !/^(?:\.|%2e){1,2}$/i.test(current)
   })
+}
+
+export function requirePathname(path, label) {
+  if (!isRoute(path) || path.includes('?') || path.includes('#')
+    || new URL(path, 'https://minister.invalid').pathname !== path) {
+    throw new TypeError(label + ' must be an app-relative pathname')
+  }
 }
 
 export function isRouteState(route) {

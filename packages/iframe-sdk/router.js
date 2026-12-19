@@ -2,7 +2,7 @@
 
 import { createElement, useLayoutEffect, useMemo } from 'react'
 import { BrowserRouter, Router, createPath, parsePath } from 'react-router'
-import { isRoute } from './wire.js'
+import { isRoute, requirePathname } from './wire.js'
 
 function readLocation(location) {
   return location.pathname + location.search + location.hash
@@ -10,14 +10,6 @@ function readLocation(location) {
 
 function routePath(to) {
   return typeof to === 'string' ? to : createPath(to)
-}
-
-function requirePathname(path, label) {
-  if (!isRoute(path) || path.includes('?') || path.includes('#')
-    || new URL(path, 'https://minister.invalid').pathname !== path) {
-    throw new TypeError(label + ' must be an app-relative pathname')
-  }
-  return path
 }
 
 function project(path, base, fallback, entry) {
@@ -117,10 +109,14 @@ export function createPathnameController(browser = window) {
 
 export function MinisterRouter({ client, route, documentBase = '', permalink, children }) {
   const embedded = client.embedded
+  const configuredPermalink = client.urls?.permalink
   const navigator = useMemo(() => ({
     createHref(to) {
       const path = routePath(to)
-      return permalink?.(path) ?? documentBase + path
+      if (permalink) return permalink(path) ?? documentBase + path
+      // React Router also calls createHref for external links before using their original URL.
+      if (configuredPermalink && isRoute(path)) return configuredPermalink(path)
+      return documentBase + path
     },
     push(to) {
       client.navigate(routePath(to))
@@ -131,7 +127,7 @@ export function MinisterRouter({ client, route, documentBase = '', permalink, ch
     go(delta) {
       client.go(delta)
     },
-  }), [client, documentBase, permalink])
+  }), [client, documentBase, permalink, configuredPermalink])
 
   useLayoutEffect(() => {
     if (!embedded || !isRoute(route.path)) return

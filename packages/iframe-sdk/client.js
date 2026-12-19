@@ -1,16 +1,46 @@
 import {
-  disposeEvent, duration, emptyState, error, httpOrigin, isName, isRequestId, isRevision,
-  isRoute, isRouteState, isToken, receive, send, stateProjection, token, version,
+  disposeEvent, duration, emptyState, error, httpOrigin, httpUrl, isName, isRequestId, isRevision,
+  isRoute, isRouteState, isToken, receive, requirePathname, send, stateProjection, token, version,
 } from './wire.js'
 
 const rpcErrors = new Set(['UNKNOWN_CAPABILITY', 'TIMEOUT', 'ABORTED', 'DISCONNECTED', 'CAPABILITY_FAILED'])
 const idleRoute = { path: null, epoch: 0, revision: -1, action: 'replace' }
 
-export function connectMinister({ hostOrigin, appVersion, onRoute, onDispose } = {}) {
+function directory(value, base, name) {
+  const url = httpUrl(value, base)
+  if (url.search || url.hash) throw new TypeError(name + ' must be a directory URL without query or hash')
+  if (!url.pathname.endsWith('/')) url.pathname += '/'
+  return url.href
+}
+
+function configureUrls(child, hostOrigin, { hostBase, assetBase, apiBase } = {}) {
+  let permalink
+  if (hostBase !== undefined) {
+    requirePathname(hostBase, 'Host mount prefix')
+    const prefix = hostBase === '/' ? '' : hostBase
+    if (prefix.endsWith('/')) throw new TypeError('Host mount prefix must have no trailing slash')
+    const origin = hostOrigin === undefined ? child.location.origin : httpOrigin(hostOrigin)
+    permalink = path => {
+      if (!isRoute(path)) throw new TypeError('Expected an app-relative route')
+      return new URL(prefix + path, origin).href
+    }
+  }
+
+  const assets = assetBase === undefined ? undefined : directory(assetBase, child.location.origin, 'assetBase')
+  const api = apiBase === undefined ? undefined : directory(apiBase, child.location.origin, 'apiBase')
+  return Object.freeze({
+    permalink,
+    asset: path => httpUrl(path, assets ?? child.location.origin).href,
+    api: path => httpUrl(path, api ?? child.location.origin).href,
+  })
+}
+
+export function connectMinister({ hostOrigin, appVersion, urls: urlOptions, onRoute, onDispose } = {}) {
   const child = window
   const parent = child.parent
   const embedded = parent !== child
   const origin = embedded ? httpOrigin(hostOrigin) : null
+  const urls = configureUrls(child, origin ?? hostOrigin, urlOptions)
   const session = token()
   const pending = new Map()
   const events = new Map()
@@ -225,6 +255,7 @@ export function connectMinister({ hostOrigin, appVersion, onRoute, onDispose } =
 
   return {
     embedded,
+    urls,
     navigate(path, { replace = false } = {}) {
       if (!isRoute(path)) throw new TypeError('Expected an app-relative route')
       return navigate(replace ? 'replace' : 'push', { path })

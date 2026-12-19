@@ -5,13 +5,14 @@ import {
   Paper, Stack, ThemeProvider, Typography, createTheme,
 } from '@mui/material'
 import { connectMinister } from '@norejs/next-microapp'
-import { MinisterApp } from '@norejs/next-microapp/react'
+import { MinisterApp, MinisterOutlet, MinisterProvider } from '@norejs/next-microapp/react'
 import { createPathnameController } from '@norejs/next-microapp/router'
 
 const pages = [
   { id: 'home', label: 'Overview', description: 'Choose an application to open in the workspace.' },
   { id: 'catalog', label: 'Catalog', description: 'Manage products and update their availability.' },
-  { id: 'todo', label: 'React TodoMVC', description: 'Manage tasks in an independently deployed React application.' },
+  { id: 'tasks', label: 'Tasks', description: 'Add and remove tasks to see the workspace resize.' },
+  { id: 'todo', label: 'React TodoMVC (external)', description: 'Manage tasks in an independently deployed React application.' },
 ]
 
 const makeTheme = mode => createTheme({
@@ -29,38 +30,43 @@ const makeTheme = mode => createTheme({
 
 const entry = '/experiments/compatibility/index.html'
 const childEntry = '/frame/catalog'
+const catalogBase = '/catalog'
 const controller = createPathnameController()
-const catalogRoute = controller.delegate({ base: '/catalog', entry, fallback: '/products' })
+const catalogRoute = controller.delegate({ base: catalogBase, entry, fallback: '/products' })
 const params = new URLSearchParams(location.search)
 if (params.has('catalogOrigin')) sessionStorage.setItem('catalogOrigin', params.get('catalogOrigin'))
 
 function Host() {
   const view = React.useSyncExternalStore(controller.subscribe, controller.getSnapshot)
   const path = catalogRoute.childPath(view)
-  const choice = path ? 'catalog' : view.path.startsWith('/tasks') ? 'todo' : 'home'
+  const choice = path ? 'catalog' : view.path === '/tasks' ? 'tasks' : view.path === '/external-tasks' ? 'todo' : 'home'
   const [mode, setMode] = React.useState('light')
   const [menu, setMenu] = React.useState(false)
-  const [picker, setPicker] = React.useState(null)
+  const [dialog, setDialog] = React.useState(null)
   const [saved, setSaved] = React.useState('')
   const theme = React.useMemo(() => makeTheme(mode), [mode])
   const current = pages.find(page => page.id === choice)
   // The demo encodes the host origin in the child entry so document reloads keep it.
   const childUrl = new URL(childEntry + '/' + btoa(location.origin).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, ''),
     sessionStorage.getItem('catalogOrigin') ?? location.origin)
+  const renderCatalogInHost = childUrl.origin === location.origin
+  if (renderCatalogInHost) childUrl.pathname += '/workspace'
+  const tasksUrl = new URL(entry, location.origin)
+  tasksUrl.searchParams.set('tasksFor', location.origin)
   function select(page) {
     setMenu(false)
-    controller.navigate({ catalog: '/catalog/products', todo: '/tasks', home: '/overview' }[page])
+    controller.navigate({ catalog: catalogBase + '/products', tasks: '/tasks', todo: '/external-tasks', home: '/overview' }[page])
   }
-  function pick(_input, { signal }) {
+  function pickMetadata(_input, { signal }) {
     return new Promise(resolve => {
       function finish(value) {
         signal.removeEventListener('abort', abort)
-        setPicker(current => current === finish ? null : current)
+        setDialog(current => current === finish ? null : current)
         resolve(value)
       }
       function abort() { finish(null) }
       signal.addEventListener('abort', abort, { once: true })
-      setPicker(() => finish)
+      setDialog(() => finish)
     })
   }
   const navigation = <List disablePadding>
@@ -89,11 +95,11 @@ function Host() {
     <Drawer open={menu} onClose={() => setMenu(false)}>
       <Box component="nav" aria-label="Mobile navigation" sx={{ width: 240, p: 2 }}>{navigation}</Box>
     </Drawer>
-    <Dialog open={!!picker} onClose={() => picker?.(null)} aria-labelledby="picker-title">
+    <Dialog open={!!dialog} onClose={() => dialog?.(null)} aria-labelledby="picker-title">
       <DialogTitle id="picker-title">Shared metadata</DialogTitle>
       <DialogActions>
-        <Button autoFocus onClick={() => picker?.(null)}>Cancel</Button>
-        <Button onClick={() => picker?.('Summer collection')}>Summer collection</Button>
+        <Button autoFocus onClick={() => dialog?.(null)}>Cancel</Button>
+        <Button onClick={() => dialog?.('Summer collection')}>Summer collection</Button>
       </DialogActions>
     </Dialog>
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '224px minmax(0, 1fr)' }, minHeight: 'calc(100vh - 72px)' }}>
@@ -119,13 +125,22 @@ function Host() {
         ) : (
           <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
             {choice === 'catalog'
-              ? <MinisterApp key="catalog" appId="catalog" title="Workspace" url={childUrl.href}
-                height="auto" minHeight={480} maxHeight={1000}
-                path={path} routeEpoch={view.epoch} onNavigate={catalogRoute.onNavigate}
-                sharedState={{ theme: mode }} capabilities={{ 'metadata.pick': pick }}
-                events={{ 'catalog.saved': value => setSaved(value.name) }}
-                renderStatus={(status, retry) => status.phase === 'failed' ? <Button onClick={retry}>Retry catalog</Button> : null} />
-              : <MinisterApp key="todo" appId="todo" mode="plain" title="Workspace" url="https://todomvc.com/examples/react/dist/" height={760} />}
+              ? <>
+                {renderCatalogInHost && <MinisterOutlet name="workspace" isolateInstances />}
+                <Box sx={renderCatalogInHost ? { '& iframe': {
+                  position: 'absolute', width: 1, height: '1px !important', visibility: 'hidden', pointerEvents: 'none',
+                } } : undefined}>
+                  <MinisterApp key="catalog" appId="catalog" title="Workspace" url={childUrl.href}
+                    height={renderCatalogInHost ? 1 : 'auto'} minHeight={480} maxHeight={1000}
+                    path={path} routeEpoch={view.epoch} onNavigate={catalogRoute.onNavigate}
+                    sharedState={{ theme: mode }} portal capabilities={{ 'metadata.pick': pickMetadata }}
+                    events={{ 'catalog.saved': value => setSaved(value.name) }}
+                    renderStatus={(status, retry) => status.phase === 'failed' ? <Button onClick={retry}>Retry catalog</Button> : null} />
+                </Box>
+              </>
+              : choice === 'tasks'
+                ? <MinisterApp key="tasks" appId="tasks" title="Workspace" url={tasksUrl.href} height="auto" minHeight={180} maxHeight={1800} />
+                : <MinisterApp key="todo" appId="todo" mode="plain" title="Workspace" url="https://todomvc.com/examples/react/dist/" height={760} />}
           </Paper>
         )}
       </Box>
@@ -134,12 +149,25 @@ function Host() {
 }
 
 const root = createRoot(document.getElementById('root'))
-if (location.pathname.startsWith(childEntry + '/')) {
-  const encodedHost = location.pathname.split('/')[3]
+if (/^\/(?:native(?:\/|$)|frame\/native\/catalog(?:\/|$))/.test(location.pathname)) {
+  const { NativeCatalogApp, NativeWorkspace } = await import('./native-catalog.jsx')
+  root.render(location.pathname.startsWith('/frame/') ? <NativeCatalogApp /> : <NativeWorkspace />)
+} else if (params.has('tasksFor') && window.parent !== window) {
+  const client = connectMinister({ hostOrigin: params.get('tasksFor'), appVersion: 'tasks-demo' })
+  const { default: Tasks } = await import('./tasks.jsx')
+  root.render(<Tasks client={client} />)
+} else if (location.pathname.startsWith(childEntry + '/')) {
+  const [, , , encodedHost, mode] = location.pathname.split('/')
   const hostOrigin = atob(encodedHost.replaceAll('-', '+').replaceAll('_', '/'))
-  const client = connectMinister({ hostOrigin, appVersion: 'catalog-demo' })
+  const client = connectMinister({
+    hostOrigin,
+    appVersion: 'catalog-demo',
+    urls: { hostBase: catalogBase, assetBase: '/media/catalog/', apiBase: '/api/' },
+  })
   const { default: Catalog } = await import('./catalog.jsx')
-  root.render(<Catalog client={client} documentBase={childEntry + '/' + encodedHost} />)
+  const renderInHost = hostOrigin === location.origin && mode === 'workspace'
+  const documentBase = childEntry + '/' + encodedHost + (renderInHost ? '/workspace' : '')
+  root.render(<Catalog client={client} renderInHost={renderInHost} documentBase={documentBase} />)
 } else {
-  root.render(<Host />)
+  root.render(<MinisterProvider><Host /></MinisterProvider>)
 }

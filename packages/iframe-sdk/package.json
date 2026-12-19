@@ -38,6 +38,7 @@
     "client.js",
     "client.d.ts",
     "host.js",
+    "native-route.js",
     "react.js",
     "react.d.ts",
     "router.js",
@@ -45,6 +46,7 @@
     "wire.js"
   ],
   "license": "MIT",
+  "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/norejs/next-microapp.git",

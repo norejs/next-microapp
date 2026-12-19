@@ -40,8 +40,25 @@ export interface ConnectMinisterOptions {
   /** Required for an iframe client. Optional when the app opens independently. */
   hostOrigin?: string
   appVersion?: string
+  urls?: MinisterUrlOptions
   onRoute?(path: string, update: MinisterRouteUpdate): void
   onDispose?(): void
+}
+
+export interface MinisterUrlOptions {
+  /** Host pathname prefix used for shareable links, such as '/catalog' or '/'. */
+  hostBase?: string
+  /** HTTP(S) directory URL, relative to the child origin when omitted or relative. */
+  assetBase?: string | URL
+  /** HTTP(S) directory URL, relative to the child origin when omitted or relative. */
+  apiBase?: string | URL
+}
+
+export interface MinisterUrls {
+  /** Available when hostBase is configured. Takes a pathname beginning with '/'. */
+  readonly permalink?: (path: string) => string
+  asset(path: string | URL): string
+  api(path: string | URL): string
 }
 
 export interface MinisterInvokeOptions {
@@ -52,6 +69,7 @@ export interface MinisterInvokeOptions {
 
 export interface MinisterClient {
   readonly embedded: boolean
+  readonly urls: MinisterUrls
   navigate(path: string, options?: { replace?: boolean }): number | undefined
   go(delta: number): number | undefined
   emit(name: string, value?: unknown): boolean

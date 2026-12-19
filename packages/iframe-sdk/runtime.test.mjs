@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { Link } from 'react-router'
 import { connectMinister } from './client.js'
 import { createHostConnection } from './host.js'
+import { createNativeRoute } from './native-route.js'
+import { MinisterRouter } from './router.js'
 import { protocol } from './wire.js'
 
 const hostOrigin = 'https://admin.example.com'
@@ -10,6 +15,52 @@ const childOrigin = 'https://catalog.example.com'
 function runMicrotasks() {
   return new Promise(resolve => setImmediate(resolve))
 }
+
+test('native routing maps deep links and observes native history until disposal', async () => {
+  const browser = new EventTarget()
+  browser.location = new URL(hostOrigin + '/catalog/products/1?tag=one&tag=two#details')
+  browser.queueMicrotask = queueMicrotask
+  browser.history = { state: { layout: 'grid' } }
+  const changes = []
+  const replacements = []
+  const replace = path => {
+    replacements.push(path)
+    browser.location = new URL(path, browser.location)
+  }
+  const app = createNativeRoute('/apps/catalog/', { base: '/catalog', fallback: '/products' }, browser)
+  assert.equal(app.source, hostOrigin + '/apps/catalog/products/1?tag=one&tag=two#details')
+  assert.throws(() => createNativeRoute(childOrigin, { base: '/catalog' }, browser), /same-origin/)
+
+  const child = new EventTarget()
+  child.location = new URL(app.source)
+  function write(_state, _title, path) { child.location = new URL(path, child.location) }
+  child.history = Object.create({ pushState: write, replaceState: write })
+  const frame = new EventTarget()
+  frame.contentDocument = { defaultView: child }
+  const options = { replace, onChange: (path, hostPath) => changes.push([path, hostPath]) }
+  const dispose = app.observe(frame, () => options)
+  try {
+    assert.deepEqual(changes, [['/products/1?tag=one&tag=two#details', '/catalog/products/1?tag=one&tag=two#details']])
+    child.history.pushState(null, '', '/apps/catalog/products/2')
+    await runMicrotasks()
+    assert.deepEqual(replacements, ['/catalog/products/2'])
+    options.active = false
+    child.history.replaceState(null, '', '/apps/catalog/products/3')
+    await runMicrotasks()
+    assert.deepEqual(replacements, ['/catalog/products/2'])
+    assert.deepEqual(changes.at(-1), ['/products/3', '/catalog/products/3'])
+    child.history.pushState(null, '', '/apps/catalogue/products/4')
+    await runMicrotasks()
+    assert.equal(changes.length, 3)
+  } finally {
+    dispose()
+  }
+  assert.equal(Object.hasOwn(child.history, 'pushState'), false)
+  assert.equal(Object.hasOwn(child.history, 'replaceState'), false)
+  child.history.pushState(null, '', '/apps/catalog/products/5')
+  await runMicrotasks()
+  assert.equal(changes.length, 3)
+})
 
 function setup(initialOptions = {}, clientOptions = {}) {
   const delivered = []
@@ -36,6 +87,7 @@ function setup(initialOptions = {}, clientOptions = {}) {
   hostWindow.postMessage = (data, origin) => enqueue(hostWindow, childWindow, childOrigin, origin, data)
   childWindow.postMessage = (data, origin) => enqueue(childWindow, hostWindow, hostOrigin, origin, data)
   childWindow.parent = hostWindow
+  childWindow.location = new URL('/frame/workspace/products/1', childOrigin)
 
   const frame = { ownerDocument: { defaultView: hostWindow }, contentWindow: childWindow }
   const host = createHostConnection({
@@ -52,7 +104,7 @@ function setup(initialOptions = {}, clientOptions = {}) {
   }
 
   return {
-    host, client, statuses, routes, heights, options, delivered,
+    host, client, childWindow, statuses, routes, heights, options, delivered,
     flush() {
       while (queue.length) queue.shift()()
     },
@@ -71,6 +123,49 @@ function setup(initialOptions = {}, clientOptions = {}) {
     },
   }
 }
+
+test('resolves shareable routes, assets and API URLs independently of the current child path', t => {
+  const scope = setup({}, { urls: {
+    hostBase: '/admin/catalog',
+    assetBase: 'https://cdn.example.com/catalog/media',
+    apiBase: '/api/catalog',
+  } })
+  t.after(() => scope.stop())
+  const { urls } = scope.client
+  assert.equal(urls.permalink('/products/1?tag=one&tag=two#details'), hostOrigin + '/admin/catalog/products/1?tag=one&tag=two#details')
+  assert.equal(urls.asset('./photos/one.png'), 'https://cdn.example.com/catalog/media/photos/one.png')
+  assert.equal(urls.asset('/shared/one.png'), 'https://cdn.example.com/shared/one.png')
+  assert.equal(urls.asset(new URL('https://images.example.com/one.png')), 'https://images.example.com/one.png')
+  assert.equal(urls.api('./1?view=stock'), childOrigin + '/api/catalog/1?view=stock')
+  scope.childWindow.location.pathname = '/frame/workspace/products/1/notes'
+  assert.equal(urls.api('./1?view=stock'), childOrigin + '/api/catalog/1?view=stock')
+  assert.throws(() => urls.permalink('/../other'), TypeError)
+  assert.throws(() => urls.permalink('//example.com/other'), TypeError)
+  assert.throws(() => urls.asset('mailto:shop@example.com'), TypeError)
+  assert.throws(() => urls.api('file:///data.json'), TypeError)
+
+  const defaults = setup()
+  t.after(() => defaults.stop())
+  assert.equal(defaults.client.urls.permalink, undefined)
+  assert.equal(defaults.client.urls.asset('./image.png'), childOrigin + '/image.png')
+  assert.equal(defaults.client.urls.api('./api/catalog'), childOrigin + '/api/catalog')
+  assert.throws(() => setup({}, { urls: { hostBase: '/catalog/' } }), TypeError)
+  assert.throws(() => setup({}, { urls: { apiBase: '/api?tenant=one' } }), TypeError)
+})
+
+test('uses the configured permalink for app links and preserves React Router external links', t => {
+  const scope = setup({}, { urls: { hostBase: '/catalog' } })
+  t.after(() => scope.stop())
+  const renderLink = (to, permalink) => renderToStaticMarkup(createElement(MinisterRouter, {
+    client: scope.client, route: { path: '/products' }, permalink,
+  }, createElement(Link, { to }, 'Open')))
+
+  const href = (to, permalink) => /href="([^"]+)"/.exec(renderLink(to, permalink))?.[1]
+  assert.equal(href('/products/1?tag=one#details'), hostOrigin + '/catalog/products/1?tag=one#details')
+  const external = 'https://vendor.example/products/item%2F1'
+  assert.equal(href(external), external)
+  assert.equal(href('/products/1', path => '/custom' + path), '/custom/products/1')
+})
 
 test('requires a correlated handshake, ignores replays and rotates connections after document load', async t => {
   let calls = 0

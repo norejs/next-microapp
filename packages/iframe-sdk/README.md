@@ -36,12 +36,19 @@ Minister 的 iframe SDK。基础客户端入口无需 React。`/react` 提供宿
 
 `createPathnameController().delegate({ base, fallback })` 提供路径前缀映射和历史提交。受控模式下将 `delegate.childPath(view)`、`view.epoch` 和 `delegate.onNavigate` 交给 `MinisterApp`。并存的多个实例由宿主选择其中哪个控制顶层路由。
 
+同源子应用也可以保留原生路由。宿主配置子应用基址和挂载前缀，`MinisterApp` 会用宿主深链计算初始 iframe 地址，并在子应用导航后替换顶层地址。`nativeRouting` 默认使用 plain 模式，子应用无需接入 SDK。保留同一个 iframe 实例可继续回放它的历史。`nativeRouting` 与受控路由属性二选一。
+
+```jsx
+<MinisterApp url="/apps/catalog" nativeRouting={{ base: '/catalog', fallback: '/products' }} />
+```
+
 ## 子应用接入
 
 ```js
 const client = connectMinister({
   hostOrigin: "https://admin.example.com",
   appVersion: APP_VERSION,
+  urls: { hostBase: "/catalog", assetBase: "/media/catalog/", apiBase: "/api/" },
 })
 
 client.observeHeight(workspaceRoot)
@@ -56,7 +63,9 @@ const result = await client.invoke("metadata.pick", { selected: "standard" })
 
 客户端连接后可通过 `getSnapshot()` 和 `subscribe()` 读取投影。在 React 中使用 `useMinisterState(client)` 订阅。连接状态与共享键是否存在可分别判断，宿主维护共享值。数据、事件及请求结果用可传输值；共享状态采用 JSON 值。
 
-业务页可继续使用 React Router 的 `Link`、`useNavigate` 和 `Navigate`。在应用入口将 `MinisterRouter` 与客户端权威路径绑定，并配置子文档路径前缀及可分享的宿主链接。参考 [子应用接入源码](../../experiments/iframe-render/child.jsx)。Data Mode、Next.js Router 和其他适配器分别验收。
+业务页可继续使用 React Router 的 `Link`、`useNavigate` 和 `Navigate`。在应用入口将 `MinisterRouter` 与客户端权威路径绑定。`urls.hostBase` 对应宿主挂载前缀，`MinisterRouter` 使用它生成可分享的链接。自定义映射可通过 `permalink` 属性覆盖。`documentBase` 描述子文档的路由前缀。Data Mode、Next.js Router 和其他适配器分别验收。
+
+`client.urls.asset('./product.png')` 解析 Portal 中的图片或下载地址，`fetch(client.urls.api('catalog/42'))` 使用子应用的接口基址。两种基址默认为子应用源的根目录，可以配置为子应用路径或独立 HTTP(S) 目录。 [商品案例](../../experiments/compatibility/catalog.jsx)
 
 同源且宿主显式启用 `portal` 时，子应用可使用独立的 Outlet 容器。嵌套 Dialog、Select 使用函数子节点提供的容器。独立打开应用时可提供本地 fallback。
 

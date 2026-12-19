@@ -1,10 +1,11 @@
-# Minister iframe SDK 首期技术规范
+# Minister Frame 技术规范
 
 本文落实 [R01–R12](requirements.md) 和 [Wujie](https://github.com/Tencent/wujie)。实现以独立 npm 包及 React 适配为入口。文中的验收条件是交付门槛，支持矩阵以实际结果为准。
 
 ## 1. 接入与职责
 
 - 宿主配置应用标识、实例标识、初始 URL、模式、可用能力和状态投影。实例标识在同一 Provider 内唯一。不同挂载实例即使 URL 相同，也拥有独立 iframe、连接、调用、订阅和 Portal 资源。
+- `nativeRouting` 和 Portal 限于可信同源应用，由宿主显式开启。跨源应用使用原 URL 在可见 iframe 中运行。需要跨源协作时，通过 `connected` 模式发送消息，宿主按实例显式授权能力。Minister 以浏览器公开入口的 origin 判断同源。
 - `plain` 模式允许无 SDK 的 URL 挂载。可观测状态为 `loading`、`loaded`、`disposed`，其中 `loaded` 只表示观察到浏览器的 iframe load。浏览器的跨源 load 无法证明 HTTP 状态、嵌入策略或业务启动成功。
 - `connected` 模式提供 `loading`、`connecting`、`ready`、`failed`、`disposed`。缺省模式按兼容当前 SDK 保持 `connected`。宿主提供状态通知、加载及错误视图和重试入口，宿主导航继续工作。错误码至少区分启动超时与协议不兼容；重试创建新 iframe，清理旧连接并用当前声明的 URL 和路由。
 - 子应用的浏览器端客户端可独立于 React 使用。React 层提供 `MinisterApp`、`MinisterOutlet`、`MinisterWrap` 与外部状态订阅。子应用可独立打开，使用本地导航和本地业务能力；嵌入连接功能由应用入口一次接入。
@@ -15,6 +16,7 @@
 | 入口 | 契约 |
 | --- | --- |
 | `<MinisterApp mode="plain" url={url} />` | 仅 iframe 挂载，`loaded` 只代表浏览器 load |
+| `<MinisterApp url={baseUrl} nativeRouting={{ base, fallback }} />` | 同源 iframe 原生路由，宿主在首次加载时映射深链，在子应用导航后替换顶层 URL |
 | `<MinisterApp mode="connected" url={url} path={path} onNavigate={commit} />` | `onStatus` 接收实例状态，`renderStatus(status, retry)` 可定制提示；ready 代表 SDK 可交互，业务就绪可另发事件 |
 | `connectMinister(options)` | `navigate`、`emit`、`on`、`invoke`、`observeHeight` 及 `getSnapshot/subscribe`；尚未连接时的调用失败使用明确错误码 |
 | `MinisterApp.events` 与宿主客户端回调 | 声明宿主接收事件。事件处理器可回发；宿主获得实例发送函数后可主动发送，关闭后的句柄停用 |
@@ -41,6 +43,10 @@
 ## 3. 路由与高度
 
 ### 路由
+
+`nativeRouting` 仅适用于浏览器可读写的同源 iframe。首次挂载按注册前缀映射深链。之后子应用用原有 router 和 History API 更新自己的文档，宿主观察 load、History API、popstate 与 hashchange，将当前位置镜像到顶层 URL。镜像采用替换，避免为同一个 iframe 导航再添加顶层历史项。跨菜单历史回放依赖保留同一个 iframe。启用时，父端不同时传入受控的 `path`、`routeEpoch` 和 `onNavigate`。子应用可另行使用 connected SDK 获得消息与状态能力。[配置和示例](integration.md#同源原生路由)
+
+下文描述 SDK 受控路由。
 
 宿主拥有顶层历史。无委托配置时子应用使用独立路由。启用委托时，宿主按路径段识别前缀，移除前缀后把路径、查询串和 hash 映射到 iframe 初始 URL。刷新和直接打开使用同一映射。宿主可选择拒绝不属于应用的路由；拒绝时发送当前权威路径及关联请求号。SDK 接受规范的应用根相对路径，拒绝协议相对、反斜杠、控制字符、点路径段及已编码的分隔符或点段；查询值里的编码和重复键保留。
 

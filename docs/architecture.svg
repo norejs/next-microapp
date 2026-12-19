@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 390" role="img" aria-labelledby="minister-title minister-desc" font-family="system-ui,sans-serif">
+<title id="minister-title">Minister Frame 架构</title><desc id="minister-desc">宿主启动 iframe。可选 SDK 通过校验来源的消息通道通信。可信同源时可将界面投影到宿主 Outlet，脚本仍从 iframe 启动。</desc>
+<defs><marker id="minister-tip" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="m1 1 6 3-6 3" fill="none" stroke="#334b86" stroke-width="1.5"/></marker></defs>
+<rect width="1040" height="390" rx="19" fill="#f3f7f5"/>
+<text x="30" y="47" font-size="29" font-weight="700" fill="#152a29">Minister Frame 架构</text>
+<rect x="30" y="77" width="298" height="227" rx="15" fill="#fff" stroke="#a8bdb6"/>
+<path d="M31 110V92a14 14 0 0 1 14-14h268a14 14 0 0 1 14 14v18Z" fill="#334b86"/>
+<text x="47" y="102" font-size="15" font-weight="700" fill="#fff">宿主文档</text>
+<text x="47" y="142" font-size="16" font-weight="700" fill="#152a29">Admin 应用壳</text><text x="47" y="162" font-size="14" fill="#3f5654">菜单、顶栏、入口授权、顶层历史</text><text x="47" y="194" font-size="16" font-weight="700" fill="#152a29">MinisterApp</text><text x="47" y="214" font-size="14" fill="#3f5654">应用 URL、路由委托、失败重试</text><text x="47" y="246" font-size="16" font-weight="700" fill="#152a29">MinisterOutlet</text><text x="47" y="266" font-size="14" fill="#3f5654">可信同源时承载 Portal 与弹层</text><rect x="371" y="77" width="298" height="227" rx="15" fill="#fff" stroke="#a8bdb6"/>
+<path d="M372 110V92a14 14 0 0 1 14-14h268a14 14 0 0 1 14 14v18Z" fill="#334b86"/>
+<text x="388" y="102" font-size="15" font-weight="700" fill="#fff">iframe 文档</text>
+<text x="388" y="142" font-size="16" font-weight="700" fill="#152a29">业务 Web 应用</text><text x="388" y="162" font-size="14" fill="#3f5654">独立文档、React、业务代码与路由</text><text x="388" y="194" font-size="16" font-weight="700" fill="#152a29">connectMinister</text><text x="388" y="214" font-size="14" fill="#3f5654">事件、共享状态、能力调用</text><text x="388" y="246" font-size="16" font-weight="700" fill="#152a29">自动高度与 Portal</text><text x="388" y="266" font-size="14" fill="#3f5654">观察内容尺寸，必要时投影界面</text><rect x="712" y="77" width="298" height="227" rx="15" fill="#fff" stroke="#a8bdb6"/>
+<path d="M713 110V92a14 14 0 0 1 14-14h268a14 14 0 0 1 14 14v18Z" fill="#334b86"/>
+<text x="729" y="102" font-size="15" font-weight="700" fill="#fff">子应用部署</text>
+<text x="729" y="142" font-size="16" font-weight="700" fill="#152a29">独立入口 URL</text><text x="729" y="162" font-size="14" fill="#3f5654">部署原有 HTML、JS、CSS 和资源</text><text x="729" y="194" font-size="16" font-weight="700" fill="#152a29">资产与 API</text><text x="729" y="214" font-size="14" fill="#3f5654">按子应用的基址解析、独立鉴权</text><text x="729" y="246" font-size="16" font-weight="700" fill="#152a29">稳定入口与回滚</text><text x="729" y="266" font-size="14" fill="#3f5654">保留版本资源，重挂载切换版本</text>
+<path d="M329 188h36" fill="none" stroke="#334b86" stroke-width="2.5" marker-end="url(#minister-tip)"/><path d="M670 188h36" fill="none" stroke="#334b86" stroke-width="2.5" marker-end="url(#minister-tip)"/>
+<rect x="30" y="324" width="980" height="42" rx="9" fill="#e3ebe7"/>
+<text x="46" y="351" font-size="15" fill="#223a34">宿主与 iframe 通过明确来源的消息桥协作 · iframe 自己访问应用资源和业务 API</text>
+</svg>

@@ -4,6 +4,7 @@ import { createElement, Fragment, useCallback, useId, useLayoutEffect, useRef, u
   useSyncExternalStore } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { createHostConnection } from './host.js'
+import { createNativeRoute } from './native-route.js'
 import { disposeEvent } from './wire.js'
 
 const portalAccess = Symbol.for('minister:portal-access')
@@ -12,7 +13,7 @@ export function MinisterProvider({ children }) {
   return createElement('div', { 'data-minister-scope': '', style: { display: 'contents' } }, children)
 }
 
-export function MinisterOutlet({ name, css = '', nonce, onContainer }) {
+export function MinisterOutlet({ name, css = '', nonce, onContainer, isolateInstances = false }) {
   const styles = useRef(null)
   const mount = useCallback(node => {
     if (!node) {
@@ -34,7 +35,8 @@ export function MinisterOutlet({ name, css = '', nonce, onContainer }) {
     if (styles.current) styles.current.textContent = css
   })
 
-  return createElement('div', { ref: mount, 'data-minister-outlet': name })
+  return createElement('div', { ref: mount, 'data-minister-outlet': name,
+    'data-minister-isolate-instances': isolateInstances ? '' : undefined })
 }
 
 export function MinisterWrap({ outlet, fallback = null, children }) {
@@ -109,12 +111,17 @@ function configurePortals(frame, instanceId, origin) {
     const mount = outlet?.shadowRoot?.lastElementChild
     if (!mount) return
     let entry = slots.get(name)
-    if (entry?.target.parentNode !== mount || entry?.document !== document) {
-      entry?.target.remove()
-      const target = frame.ownerDocument.createElement('div')
-      target.dataset.ministerInstance = instanceId
-      mount.append(target)
-      entry = { target, document, users: 0 }
+    if (entry?.node.parentNode !== mount || entry?.document !== document) {
+      entry?.node.remove()
+      const node = frame.ownerDocument.createElement('div')
+      node.dataset.ministerInstance = instanceId
+      let target = node
+      if (outlet.hasAttribute('data-minister-isolate-instances')) {
+        target = frame.ownerDocument.createElement('div')
+        node.attachShadow({ mode: 'open' }).append(target)
+      }
+      mount.append(node)
+      entry = { node, target, document, users: 0 }
       slots.set(name, entry)
     }
     entry.users++
@@ -125,7 +132,7 @@ function configurePortals(frame, instanceId, origin) {
         if (!active) return
         active = false
         if (--entry.users === 0) {
-          entry.target.remove()
+          entry.node.remove()
           if (slots.get(name) === entry) slots.delete(name)
         }
       },
@@ -135,7 +142,7 @@ function configurePortals(frame, instanceId, origin) {
     const document = frame.contentDocument
     for (const [name, entry] of slots) {
       if (entry.document === document) continue
-      entry.target.remove()
+      entry.node.remove()
       slots.delete(name)
     }
   }
@@ -149,34 +156,48 @@ function configurePortals(frame, instanceId, origin) {
       if (error.name !== 'SecurityError') throw error
     } finally {
       delete frame[portalAccess]
-      for (const entry of slots.values()) entry.target.remove()
+      for (const entry of slots.values()) entry.node.remove()
       slots.clear()
     }
   }
   return { prune, dispose }
 }
 
-function Frame({ url, mode, portal, instanceId, title, height, minHeight, maxHeight, allow, sandbox, referrerPolicy,
+function Frame({ url, mode, nativeRouting, portal, instanceId, title, height, minHeight, maxHeight, allow, sandbox, referrerPolicy,
   onHeight, onClient, statusChanged, ...options }) {
   const [source] = useState(url)
+  const [native, setNative] = useState(null)
   const frame = useRef(null)
   const connection = useRef(null)
   const portals = useRef(null)
   const props = useRef(null)
+  const mirrorsNativeRoute = Boolean(nativeRouting)
+  const nativeBase = nativeRouting?.base
+  const nativeFallback = nativeRouting?.fallback
+  const frameUrl = mirrorsNativeRoute ? native?.source : source
 
   useLayoutEffect(() => {
-    props.current = { ...options, height, minHeight, maxHeight, onHeight, onClient, statusChanged }
+    props.current = { ...options, nativeRouting, height, minHeight, maxHeight, onHeight, onClient, statusChanged }
     connection.current?.route()
   })
 
   useLayoutEffect(() => {
+    if (mirrorsNativeRoute) {
+      setNative(createNativeRoute(source, { base: nativeBase, fallback: nativeFallback }, window))
+    }
+  }, [source, mirrorsNativeRoute, nativeBase, nativeFallback])
+
+  useLayoutEffect(() => {
     const element = frame.current
-    const origin = new URL(source, window.location.href).origin
+    if (!element) return
+    const origin = new URL(frameUrl, window.location.href).origin
     if (!['http:', 'https:'].includes(new URL(origin).protocol)) {
       throw new TypeError('Minister requires an HTTP(S) iframe URL')
     }
-    if (mode === 'plain') {
-      return () => props.current.statusChanged({ phase: 'disposed' })
+    const stopNative = native?.observe(element, () => props.current.nativeRouting)
+    if (mode === 'plain') return () => {
+      stopNative?.()
+      props.current.statusChanged({ phase: 'disposed' })
     }
 
     portals.current = portal && origin === window.location.origin
@@ -205,6 +226,7 @@ function Frame({ url, mode, portal, instanceId, title, height, minHeight, maxHei
     connection.current = client
     props.current.onClient?.({ emit: client.emit })
     return () => {
+      stopNative?.()
       connection.current = null
       try {
         portals.current?.dispose()
@@ -214,10 +236,11 @@ function Frame({ url, mode, portal, instanceId, title, height, minHeight, maxHei
         props.current.onClient?.(null)
       }
     }
-  }, [source, portal, mode, instanceId])
+  }, [frameUrl, native, portal, mode, instanceId])
 
+  if (!frameUrl) return null
   return createElement('iframe', {
-    ref: frame, title, src: source, allow, sandbox, referrerPolicy,
+    ref: frame, title, src: frameUrl, allow, sandbox, referrerPolicy,
     style: { height: height === 'auto' ? minHeight : height },
     onLoad() {
       if (mode === 'plain') props.current.statusChanged({ phase: 'loaded' })
@@ -229,7 +252,7 @@ function Frame({ url, mode, portal, instanceId, title, height, minHeight, maxHei
   })
 }
 
-export function MinisterApp({ mode = 'connected', appId, instanceId, portal = false, height = 235,
+export function MinisterApp({ nativeRouting, mode = nativeRouting ? 'plain' : 'connected', appId, instanceId, portal = false, height = 235,
   minHeight = 235, maxHeight = 1500, onStatus, renderStatus, ...props }) {
   const generatedId = useId()
   const [attempt, setAttempt] = useState(0)
@@ -237,6 +260,9 @@ export function MinisterApp({ mode = 'connected', appId, instanceId, portal = fa
   const currentAttempt = useRef(attempt)
   currentAttempt.current = attempt
   const identity = { appId, instanceId: instanceId ?? generatedId }
+  if (nativeRouting && (props.path !== undefined || props.routeEpoch !== undefined || props.onNavigate !== undefined)) {
+    throw new TypeError('Use nativeRouting or controlled route props for a MinisterApp')
+  }
   const retry = () => {
     currentAttempt.current++
     setStatus({ phase: 'loading' })
@@ -248,7 +274,8 @@ export function MinisterApp({ mode = 'connected', appId, instanceId, portal = fa
   }
 
   return createElement(Fragment, null,
-    createElement(Frame, { ...props, ...identity, key: attempt, mode, portal,
+    createElement(Frame, { ...props, ...identity, key: nativeRouting
+      ? JSON.stringify([attempt, nativeRouting.base, nativeRouting.fallback]) : attempt, mode, nativeRouting, portal,
       height, minHeight, maxHeight, statusChanged }),
     renderStatus ? renderStatus({ ...identity, ...status }, retry)
       : status.phase === 'failed' ? createElement('div', { role: 'alert' },

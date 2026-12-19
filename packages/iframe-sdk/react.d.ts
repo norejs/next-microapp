@@ -21,9 +21,25 @@ export interface MinisterHostClient {
   emit(name: string, value?: unknown): boolean
 }
 
+export interface MinisterNativeRouting {
+  /** Top-level pathname prefix for this same-origin app. */
+  base: string
+  /** Child pathname used when the host opens the mount prefix. Defaults to '/'. */
+  fallback?: string
+  /** Set false for a retained instance that must not update the top-level URL. */
+  active?: boolean
+  /** Called on observed child route changes, including changes while inactive. */
+  onChange?(childPath: string, hostPath: string): void
+  /** Replace the top-level URL through the host's own router. Defaults to history.replaceState. */
+  replace?(hostPath: string): void
+}
+
 export interface MinisterAppProps {
+  /** With nativeRouting, pass the same-origin child base URL without search or hash. */
   url: string
   mode?: 'plain' | 'connected'
+  /** Observes the child's native history. Incompatible with controlled route props. */
+  nativeRouting?: MinisterNativeRouting
   appId?: string
   instanceId?: string
   title?: string
@@ -55,6 +71,8 @@ export function MinisterApp(props: MinisterAppProps): ReactElement
 
 export interface MinisterOutletProps {
   name: string
+  /** Give each app instance a ShadowRoot. Inject component styles into that root. */
+  isolateInstances?: boolean
   css?: string
   nonce?: string
   onContainer?(container: HTMLDivElement | null): void

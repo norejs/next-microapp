@@ -2,6 +2,9 @@
 
 ## 0.1.0-beta.2
 
+- Add opt-in same-origin native route observation, with deep links, query strings and hashes.
+- Support per-instance Shadow Roots, whole-workspace Portal rendering and unified overlay containers for trusted applications.
+- Expose separate host link, asset and API URL resolution for apps that portal into the host document.
 - Observe border-box size so padding and border changes trigger automatic height updates.
 - Exercise bounded growth and shrinkage in the React Admin compatibility workspace.
 

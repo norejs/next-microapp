@@ -1,10 +1,11 @@
 import { build, preview } from 'vite'
 import { compatibilityFixture } from './fixture.mjs'
 
-const outDir = 'dist/compatibility-preview'
 const port = Number(process.env.COMPATIBILITY_PORT ?? 4318)
+const outDir = 'dist/compatibility-preview-' + port
 await build({
   configFile: false,
+  publicDir: 'experiments/compatibility/public',
   build: { outDir, rollupOptions: { input: 'experiments/compatibility/index.html' } },
   logLevel: 'error',
 })
