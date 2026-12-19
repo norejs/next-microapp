@@ -10,21 +10,13 @@ Minister Frame embeds independently deployed web applications as components. It 
 
 ## Install and embed
 
-Install the verified `@norejs/next-microapp` tarball from [GitHub Releases](https://github.com/norejs/next-microapp/releases), or build it from source:
+Install the public preview from [npm](https://www.npmjs.com/package/@norejs/next-microapp):
 
 ```sh
-npm ci
-npx playwright install chromium webkit
-npm run pack:release
+npm install @norejs/next-microapp@0.1.0-beta.2
 ```
 
-In a consuming project:
-
-```sh
-npm install /absolute/path/to/dist/norejs-next-microapp-0.1.0-beta.2.tgz
-```
-
-When the version is available on npm, use `npm install @norejs/next-microapp@0.1.0-beta.2`.
+The same verified tarball and its checksum are available from [GitHub Releases](https://github.com/norejs/next-microapp/releases).
 
 A React host can mount an existing app without any child SDK:
 

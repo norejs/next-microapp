@@ -2,7 +2,7 @@
 
 ## 依赖
 
-从 [GitHub Releases](https://github.com/norejs/next-microapp/releases) 下载并安装 `@norejs/next-microapp` tarball。npm registry 可用时可安装同版 npm 包。React 消费者同时安装项目所需的 React 与 React DOM，使用路由适配器时安装 React Router 7。核心 `connectMinister` 可独立使用。
+从 npm 安装 `npm install @norejs/next-microapp@0.1.0-beta.2`，也可从 [GitHub Releases](https://github.com/norejs/next-microapp/releases) 下载同版 tarball。React 消费者同时安装项目所需的 React 与 React DOM，使用路由适配器时安装 React Router 7。核心 `connectMinister` 可独立使用。
 
 ```sh
 npm install /path/to/norejs-next-microapp-0.1.0-beta.2.tgz
