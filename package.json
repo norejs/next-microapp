@@ -14,7 +14,8 @@
     "pack:release": "node experiments/iframe-render/package-release.mjs",
     "test:compatibility": "node experiments/compatibility/verify.mjs",
     "demo:compatibility": "node experiments/compatibility/preview.mjs",
-    "test:risks": "node experiments/compatibility/verify-risks.mjs"
+    "test:risks": "node experiments/compatibility/verify-risks.mjs",
+    "test:memory": "node experiments/compatibility/verify-memory.mjs"
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",

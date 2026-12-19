@@ -51,3 +51,50 @@
 从仓库根目录运行 `npm run test:risks`。本地需安装 Playwright Chromium、WebKit 和 OpenSSL。测试生成临时自签名证书，浏览器仅在隔离测试上下文中跳过该证书的信任校验；服务只监听回环地址。默认每个引擎运行 180 秒，可用 `MINISTER_SOAK_SECONDS` 调整时长。
 
 专项用例覆盖独立生产构建中的 React 宿主和 SDK 接入。原框架回归 `npm test` 也已通过，其中包含已有会话、权限、Portal 和发布回滚验收。
+
+## 长跑复查与归因
+
+原风险用例将时长提高到 600 秒。Chromium 完成 3,319 轮，Playwright WebKit 完成 880 轮，两者均通过生命周期和事件应答断言。两边内存表现不同，功能通过无法作为内存通过的依据。
+
+### Chromium
+
+- 原风险用例 GC 后 JS 堆由 5,050,040 B 升至 5,984,684 B。大部分增长发生在前 300 轮，最后 1,500 轮的采样约在 5.69–5.74 MiB 之间。文档数始终是 3，监听器数始终是 502。
+- 以同一套 Playwright 操作重跑 180 秒、1,166 轮，拍摄首尾堆快照。新增长主要包括 V8 代码类节点约 565 KB、字符串约 315 KB。字符串中约 305 KB 来自 Playwright 注入的 `injectedScript.ts` 代码。快照内标记为 detached 的节点总数前后都是 4，未见子文档或子 window 累积。V8 代码类包含运行时编译和反馈数据，无法仅凭类别把每个字节归给某个库。[Chrome 堆快照指南](https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots)
+- 原生 iframe 也能看到浏览器原生堆增加。去掉频繁的 Playwright 定位，用页面内批量挂载控制后，开启 JIT 的 connected 组仍有预热增长；关闭 JIT 后 JS 堆增长明显收敛。资源计时条目会到达约 250 的缓冲上限，在两组均完成 280 轮的对照中，禁用资源计时使条目由 250 降为 0，但原生堆末值仍为 727,520 B，开启时为 761,016 B。
+- 另有两个 connected 实例持续挂载并保持页面空闲 600 秒。GC 后 JS 堆只增加 5,420 B，文档数、节点数和监听器数保持稳定，结束后两个实例均能应答。
+
+8 分钟的等速对照每轮卸载两个 frame，然后采样宿主。下表是第 30 轮预热后至结束的数据。
+
+| Chromium 对照 | 总轮次 | GC 后 JS 堆增量 | 浏览器原生堆末值 | 快照 detached 节点 |
+| --- | ---: | ---: | ---: | ---: |
+| 原生 iframe | 1,540 | +235,656 B | 2,401,344 B | 0 → 0 |
+| connected | 1,530 | +361,140 B | 2,401,952 B | 0 → 0 |
+| connected，关闭 JIT | 1,530 | +57,148 B | 2,431,768 B | 0 → 0 |
+
+三组全程保留 1 份文档、15 个 DOM 节点和 158 个监听器。原生堆由约 0.38 MB 升至约 2.4 MB，三组都在增长；汇总 RSS 则随采样波动。脚本分别收集 V8 堆、embedder 堆和进程 RSS。进程 RSS 求和可能重复计算共享映射。
+
+在 Chromium 145.0.7632.6 用例里，观察到的约 0.9 MiB JS 堆增长与 V8 代码预热、测试脚本注入和浏览器计时对象有关，没有发现卸载时持续保留子文档的证据。浏览器原生堆与进程内存单独观察。
+
+### Playwright WebKit
+
+原风险用例尾段用 macOS 14.7.1 的 `vmmap` 单独观测 Playwright WebKit 26.0 的 WebContent 进程，物理占用约 **3.7 GB**。其中 WebKit Malloc 区域有约 3.4 GB 的 swapped/compressed 记账。这个数字是进程的物理占用口径，不能与 Chromium 的 GC 后 JS 堆直接比较。
+
+移除 Minister 的对照仍复现：
+
+- React 宿主只使用原生 iframe，进程物理占用从约 180.5 MB 升到约 1 GB。另一个在原生 iframe 内加 Playwright locator 的对照约 186 秒、395 轮升到 1.7 GB。connected 对照约 185 秒、520 轮，从 210.6 MB 升到 1.9 GB。SDK 和 React 受控路由都不是增长的必要条件。
+- 父页面用 DOM API 创建和销毁两个 iframe，子应用改成不含脚本的静态 HTML。没有 React 渲染、SDK 握手或对子文档的 Playwright locator，物理占用仍由 65.8 MB 升到 706.1 MB（约 189 秒、累计 590 轮）。
+- 子文档进一步改成 `srcdoc`，资源计时条目仍为 1，物理占用从 63.8 MB 升到 472.1 MB（约 127 秒、累计 400 轮）。HTTP 请求、跨源部署和加载业务脚本都不是复现所必需的条件。
+
+问题已缩小到本机 Playwright WebKit 的 iframe 文档反复创建和释放路径。当前 `vmmap` 因本地架构差异无法读取完整 malloc zone 细节，具体保留对象和分配栈仍未确定。没有实机 Safari 数据，不能将结果扩展为 Safari 版本结论。高频重建 iframe 应单独验收；子路由和工作区内普通交互使用已有实例即可。
+
+### 诊断命令
+
+```bash
+MINISTER_SOAK_SECONDS=600 npm run test:risks
+MINISTER_SOAK_SECONDS=180 MINISTER_RISK_HEAP_OUTPUT=dist/risk-profile npm run test:risks -- --chromium-only
+npm run test:memory
+MINISTER_MEMORY_SECONDS=180 npm run test:memory -- --webkit native connected
+MINISTER_MEMORY_SECONDS=120 npm run test:memory -- --webkit dom-static srcdoc-static
+```
+
+`test:memory` 将 Chromium 首尾堆快照写到 `dist/memory-*`，并在 stdout 输出时间、轮次、DOM 计数、堆和进程 RSS。WebKit 对照串行启动，macOS 上尝试将 WebContent PID 与 `ps`、`vmmap` 数据对应；其他平台只提供工作负载结果。独立运行能避免别的 WebKit 进程干扰归属。长跑曾在较高并发下见到原生及 connected 两组的就绪超时，诊断脚本记录超时并使该组最终失败，降低压力后复跑用单独的日志记录。

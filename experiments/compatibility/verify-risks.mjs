@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFile as run } from 'node:child_process'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { createServer } from 'node:https'
 import { once } from 'node:events'
 import { tmpdir } from 'node:os'
@@ -8,10 +8,12 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { chromium, expect, webkit } from '@playwright/test'
 import { build, preview } from 'vite'
+import { writeHeapSnapshot } from './heap-snapshot.mjs'
 
 const execFile = promisify(run)
 const directory = await mkdtemp(join(tmpdir(), 'minister-risks-'))
 const entry = '/experiments/compatibility/risks.html'
+const heapOutput = process.env.MINISTER_RISK_HEAP_OUTPUT
 const soakSeconds = Number(process.env.MINISTER_SOAK_SECONDS ?? 180)
 if (!Number.isFinite(soakSeconds) || soakSeconds < 1) throw new Error('Expected a positive soak duration')
 
@@ -151,6 +153,10 @@ async function verifyWorkspaces(browser, url) {
     }
     for (let index = 0; index < 5; index++) await cycle()
     const samples = [await sample()]
+    if (session && heapOutput) {
+      await mkdir(heapOutput, { recursive: true })
+      await writeHeapSnapshot(session, join(heapOutput, 'workspace-start.heapsnapshot'))
+    }
     const start = performance.now()
     let cycles = 0
     let pingCount = 0
@@ -165,6 +171,9 @@ async function verifyWorkspaces(browser, url) {
     }
     const seconds = Math.round((performance.now() - start) / 1000)
     samples.push(await sample())
+    if (session && heapOutput) {
+      await writeHeapSnapshot(session, join(heapOutput, 'workspace-end.heapsnapshot'))
+    }
     assert.deepEqual(errors, [])
     await click('Secondary tab')
     await click('Ping primary')
@@ -194,11 +203,15 @@ try {
   const url = new URL(entry, host.resolvedUrls.local[0])
   url.searchParams.set('child', new URL(child.resolvedUrls.local[0]).origin)
 
-  const results = await Promise.allSettled([chromium, webkit].map(async engine => {
+  const engines = process.argv.includes('--chromium-only') ? [chromium] : [chromium, webkit]
+  const results = await Promise.allSettled(engines.map(async engine => {
     const browser = await engine.launch()
     try {
       await verifyCookie(browser, cookie.address().port)
       await verifyWorkspaces(browser, url.href)
+    } catch (error) {
+      console.error(engine.name(), error)
+      throw error
     } finally {
       await browser.close()
     }

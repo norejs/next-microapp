@@ -542,8 +542,8 @@
     "number": 881,
     "scenario": "多实例空闲数小时的内存持续增长",
     "status": "unknown",
-    "assessment": "新增双引擎循环挂载回归与 Chromium GC 后堆和 DOM 采样。数小时空闲、后台回收和复杂子应用仍未测。",
-    "evidence": "experiments/compatibility/verify-risks.mjs、docs/compatibility/focused-risks.md"
+    "assessment": "Chromium 的两个实例连续空闲 600 秒后仍可应答，GC 后 JS 堆仅增加 5,420 B。数小时空闲和后台丢弃仍未验证。",
+    "evidence": "experiments/compatibility/verify-memory.mjs、docs/compatibility/focused-risks.md"
   },
   {
     "number": 832,
@@ -696,7 +696,7 @@
     "number": 529,
     "scenario": "卸载后 DOM 被移除但 JS VM 内存不下降",
     "status": "unknown",
-    "assessment": "新增 Chromium GC 后的文档、节点、监听器与堆采样。结果覆盖短时循环，无法替代进程 RSS、长期和复杂应用内存验证。",
-    "evidence": "experiments/compatibility/verify-risks.mjs、docs/compatibility/focused-risks.md"
+    "assessment": "Chromium 的长跑未见 detached 节点或子文档持续累积。Playwright WebKit 存在重建时的进程物理占用增长，原生静态 iframe 和 srcdoc 对照也能复现。上游特定版本和实现仍未逐步复刻。",
+    "evidence": "experiments/compatibility/verify-memory.mjs、docs/compatibility/focused-risks.md"
   }
 ]
