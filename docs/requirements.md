@@ -1,69 +1,24 @@
-# Minister 首期产品需求
+# Minister Frame requirements
 
-本文定义 `norejs/next-microapp` 的首期目标、范围和验收条件。当前参考实现为 [iframe SDK](../packages/iframe-sdk/README.md) 和 [React/Vite 验收案例](../experiments/iframe-render/README.md)，接口和时序见 [技术规范](iframe-spec.md)。
+[简体中文](requirements.zh-CN.md)
 
-## 1. 产品目标
+Minister Frame embeds independently deployed Web apps in a host-owned workspace. The child maintains its build, data and routing. The host controls entry authorization, navigation and capabilities. The SDK handles message validation, request correlation, height measurement and per-instance cleanup.
 
-Minister 让宿主通过组件嵌入独立部署的 Web 应用。子应用在 iframe 内运行，沿用自身的页面、业务路由、构建和部署方式。宿主保留页面外壳、入口授权和主导航。
-
-业务开发者在应用入口完成接入后，页面可以继续使用自己的路由器和样式体系，并通过 SDK 读取共享状态、发送事件和调用宿主能力。SDK 统一处理浏览器消息、来源校验、请求配对、路由同步、高度测量和卸载清理。
-
-| 角色 | 负责的工作 |
+| Requirement | Acceptance |
 | --- | --- |
-| 宿主开发者 | 配置子应用 URL、挂载位置、允许访问的路由范围、可读共享状态和可调用能力 |
-| 子应用开发者 | 实现业务页面、业务权限和内部路由，在应用入口接入路由适配器及所需 SDK 能力 |
-| 应用发布者 | 独立部署子应用，管理入口切换和回滚 |
-| 最终用户 | 在宿主内完成导航、键盘操作和业务任务，遇到加载失败时可在工作区重试 |
+| **R01 Mount by URL** | Open an embeddable Web app in a React component using its existing URL. Removing the instance removes its frame and resources. |
+| **R02 Instance lifecycle** | Observe load, connection, ready, failure and disposal. Two instances remain independent when one navigates, retries or unmounts. Stale responses are dropped. |
+| **R03 Routing** | Delegate a prefix and preserve deep links, reload, repeated query keys and hash. Back and forward restore the expected child view. Ordinary navigation produces a single browser history step. |
+| **R04 Height** | Measure growth and shrinkage within the host bounds. Keep iframe scrolling available beyond the maximum, and stop measurements on disposal. |
+| **R05 Styles** | Normal iframe CSS stays in the child document. Trusted same-origin Portal can render into an instance Shadow Root. Verify scoped styles and theme variables in the selected components. |
+| **R06 Overlays** | Use a host capability across origins or a configured same-origin Portal. Verify stacking, keyboard focus, Escape, focus return and cleanup. |
+| **R07 Communication** | Deliver scoped events and correlated calls with timeout, abort and teardown. Concurrent responses reach only the originating instance. |
+| **R08 Shared state** | Deliver a host-owned projection at connection and on updates. Keep revisions ordered, revoke keys for future reads, and refresh the projection on reconnect. |
+| **R09 Recovery** | Show reusable instance failure and retry UI. The host remains navigable. Recover from a failed entry after the service returns. |
+| **R10 Independent releases** | With one host build, launch the currently configured child version and verify A → B → A. Active instances can remain until replaced. |
+| **R11 Authorization** | Gate host entry and capabilities. Reject messages outside the connection scope. Verify business authorization and session expiry independently. |
+| **R12 Reference adapters** | Install from npm and mount via the React host. Demonstrate React Router Declarative, framework-independent messaging and independent application deployment. |
 
-## 2. 接入与运行
+Form drafts, filters and cache remain application-owned. Shared state works for host context such as language, theme and tenant display. Actions that change host state use registered capabilities.
 
-| 编号 | 首期需求 | 验收条件 |
-| --- | --- | --- |
-| R01 | **组件式挂载。** 宿主通过应用 URL 挂载或卸载实例，组件可放在菜单工作区、Tab 或普通页面。基础接入沿用子应用已有部署产物。 | 在具备嵌入条件的应用上只配置 URL，即可通过宿主组件打开页面。移除实例后 iframe 和它占用的宿主资源得到清理。 |
-| R02 | **实例生命周期。** SDK 暴露加载、就绪、失败和卸载状态，就绪以 SDK 握手为准。每个实例拥有独立连接、调用和订阅。 | 同页创建两个实例，操作或卸载其中一个，另一个仍然能导航和通信。过期响应无法更新已卸载或重试后的实例。双实例用于验证隔离，业务案例可保持单工作区。 |
-| R03 | **路由隔离与同步。** 宿主可把一段路由前缀交给子应用，并在接入层选择是否同步到主地址栏。启用同步时由宿主维护顶层历史，子应用处理前缀下的内部路由。SDK 提供路由适配入口。 | `/catalog/products/42?tag=one&tag=two#details` 可直接打开和刷新，子应用收到完整的 `/products/42?tag=one&tag=two#details`。前进后退恢复主子页面；一条普通子应用导航产生一条顶层历史，列表和详情间复用 iframe。所选路由器在一次接入后，业务页面仍可使用常规链接和导航 API。 |
-| R04 | **高度适配。** 支持固定高度和可选自动高度。自动模式由 SDK 测量内容根节点，在宿主配置的范围内更新 iframe 尺寸。 | 内容增加或减少时高度跟随变化，超过上限时工作区内仍可滚动。弹窗和下拉打开时工作区高度保持稳定，卸载后停止测量。 |
-
-## 3. 样式与界面协作
-
-| 编号 | 首期需求 | 验收条件 |
-| --- | --- | --- |
-| R05 | **样式隔离。** iframe 内页面使用独立文档。通过同源 `MinisterWrap` 渲染的子应用 UI 进入指定 `MinisterOutlet` 的 Shadow Root，组件样式随之加载。宿主可显式提供主题变量。 | 子应用设置通用标签、类名或重置样式时，宿主按钮、排版和布局保持原值。宿主的同名选择器也不会覆盖子应用组件样式。验证主题变量按约定传入。 |
-| R06 | **宿主弹层。** 默认通过跨源能力调用让宿主渲染共享组件。受信任的同源应用可显式启用 `MinisterWrap`，由 iframe 内的 React 创建组件并渲染到宿主指定位置。SDK 为支持的组件提供弹窗及嵌套 Portal 的目标容器。 | 使用 Dialog 和 Select 验证层级、Tab、Esc、键盘选择、确认或取消后焦点返回。切走时清理弹层、滚动锁和交互状态。对照宿主与弹层样式，打开弹层期间工作区高度保持稳定。 |
-
-## 4. 通信与共享状态
-
-| 编号 | 首期需求 | 验收条件 |
-| --- | --- | --- |
-| R07 | **通用通信。** SDK 支持单向事件、订阅和请求响应，统一处理来源校验、请求配对、超时、错误、取消及实例销毁。宿主按应用配置开放的事件和能力。 | 子应用保存后发出事件，宿主更新计数；子应用调用已注册的选择器并收到结果。未知能力、错误来源、超时和卸载均有可观察的结果。两实例并发调用时，响应只回到发起实例。 |
-| R08 | **共享状态。** 宿主声明可读取的状态键、初始快照和更新。SDK 提供快照读取、订阅及 React Hook。首期由宿主管理共享状态写入，子应用通过宿主能力申请变更。 | 连接后读到当前租户、语言或主题；宿主更新后，子应用界面响应且 iframe 不重挂载。加载与取不到状态的情况有明确表现。重连读取最新快照，较早更新无法覆盖较新状态。未授权键读不到，卸载后订阅得到清理。 |
-
-跨应用状态适合租户、语言、主题等共享上下文。表单草稿、页面筛选和查询缓存由业务应用自己维护。共享值、事件和能力使用各自的接口，业务页面无需直接处理浏览器消息。
-
-## 5. 发布、恢复与接入
-
-| 编号 | 首期需求 | 验收条件 |
-| --- | --- | --- |
-| R09 | **失败与恢复。** SDK 提供实例级错误状态和重试入口。宿主可自定义加载和失败视图，并接收错误与生命周期事件。 | 模拟入口无响应、握手超时和协议不兼容，宿主仍可导航。服务恢复后，重试进入最近的目标路由。诊断信息能标识应用、实例和失败阶段。 |
-| R10 | **独立发布与回滚。** 子应用可在稳定 URL 背后发版，或由宿主运行配置切换入口。SDK 协议兼容性独立于业务版本管理。 | 同一个宿主构建先加载 A，再加载 B，随后回滚到 A。每次加载可确认对应版本，新挂载和重试使用当前配置。 |
-| R11 | **授权与会话。** 宿主控制入口和 SDK 能力访问，业务 API 继续校验业务权限与应用范围。明确生产部署的 iframe 嵌入授权和会话行为。同源 Portal 只对受信任应用显式开放。 | 未授权访问不能读取共享状态、调用受保护能力或读写业务数据。使用目标部署方式验证登录、失效与重新登录，并验证错误来源的消息被丢弃。 |
-| R12 | **接入文档及参考适配。** 基础通信与实例契约保持框架无关，提供 React 组件和至少一种真实路由器的接入示例。宿主可扩展能力、渲染位置及错误展示。 | 宿主和子应用开发者分别按文档接入，业务组件无需编写消息监听、测高或框架内部清理逻辑。参考应用仍能独立构建、部署和运行。 |
-
-## 6. 范围与验收进度
-
-首期范围为 iframe 挂载、客户端 SDK、宿主渲染扩展和应用级集成。宿主 SSR 片段组合、跨应用 hydration、构建期 JS 沙箱、跨应用依赖共享和保活属于后续方向。第一阶段验收使用 Chromium 和 WebKit，真实部署的浏览器覆盖在正式接入时确认。
-
-| 进度 | 内容 |
-| --- | --- |
-| 本地已验证 | Chromium 和 Playwright WebKit 的 React Router 7 Declarative 一次接入、深链与历史、query/hash、自动高度、共享状态订阅与撤回、双实例、RPC 超时和取消、跨源弹层、同源 Portal、故障重试和固定宿主构建下独立 A → B → A。npm tarball 已在独立项目中验证导出、类型和基础客户端。 |
-| 生产部署待验收 | 真实入口授权和业务 API 权限、实际嵌入策略与会话、目标浏览器实机，以及生产环境的发布回滚。 |
-| 验证限制 | 浏览器案例覆盖同源和同站跨源，采用 React Router Declarative。Data Mode、Next.js Router 和跨站会话需单独验收。WebKit 的 Tab 顺序由案例中的选择器显式处理，需要在正式接入的组件上复测。 |
-
-### 首期验收链路
-
-1. 从宿主菜单打开子应用列表，进入带 query 和 hash 的详情。复制深链、新开页面、刷新并执行前进后退。
-2. 在宿主切换一项共享状态，观察子应用立即更新。打开宿主选择器，完成键盘交互并保存，宿主收到保存事件。
-3. 展开和收起工作区内容，验证高度同步。切走页面时，验证浮层、订阅及待处理调用清理。另外起两个实例验证隔离。
-4. 模拟启动失败后重试。在同一个宿主构建中切换子应用 A、B 并回滚，确认实例就绪和会话行为。
-
-[SDK 接入约定](../packages/iframe-sdk/README.md) · [现有案例及测试命令](../experiments/iframe-render/README.md)
+The automated matrix covers same-origin and same-site cross-origin scenarios in Chromium and Playwright WebKit. Real cross-site sessions, Safari devices, additional router adapters and production rollout need deployment-specific acceptance. Host-side SSR composition is covered by the separate [ESMApp](https://github.com/norejs/ESMApp) design. [Protocol](iframe-spec.md) · [Compatibility evidence](compatibility/README.md)
