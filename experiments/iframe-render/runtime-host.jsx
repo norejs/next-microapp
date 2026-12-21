@@ -1,6 +1,6 @@
 import React, { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { MinisterApp, MinisterOutlet, MinisterProvider } from '@norejs/next-microapp/react'
+import { MFrame, MFrameOutlet, MFrameProvider } from '@norejs/mframe/react'
 
 const childOrigin = document.querySelector('meta[name="minister-child-origin"]').content
 const runner = new URLSearchParams(location.search).get('case')
@@ -22,22 +22,22 @@ function Host() {
   }
 
   function app(id, url, portal = false) {
-    return <MinisterApp title={id} instanceId={id} url={url} portal={portal} timeout={5000}
+    return <MFrame title={id} instanceId={id} url={url} portal={portal} timeout={5000}
       sharedState={id === 'A' && locale === 'en' ? { locale, restricted: 'A-only' } : { locale }}
       capabilities={{ echo: value => id + ':' + value, wait }} />
   }
 
-  return <MinisterProvider>
+  return <MFrameProvider>
     <button onClick={() => setLocale('zh')}>Update locale</button>
     <button onClick={() => setShowA(false)}>Remove A</button>
     <span>Aborted {abortCount}</span>
     {runner === 'portal' && <button onClick={() => setOutlet(value => !value)}>Toggle outlet</button>}
-    {outlet && <MinisterOutlet name="overlay" css="p { color: rgb(0, 120, 80); }" />}
+    {outlet && <MFrameOutlet name="overlay" css="p { color: rgb(0, 120, 80); }" />}
     {runner === 'recovery' ? <>
       <button onClick={() => setStarted(true)}>Enable SDK</button>
-      <MinisterApp mode="plain" title="Plain" url={childOrigin + '/runtime/plain'}
+      <MFrame mode="plain" title="Plain" url={childOrigin + '/runtime/plain'}
         renderStatus={status => <span>Plain {status.phase}</span>} />
-      <MinisterApp title="Recovery" timeout={1200}
+      <MFrame title="Recovery" timeout={1200}
         url={childOrigin + '/runtime/child' + (started ? '' : '?skip=1')} />
     </> : runner === 'portal' ? <>
       {showA && app('A', '/runtime/child?attach=portal-A', true)}
@@ -46,7 +46,7 @@ function Host() {
       {showA && app('A', childOrigin + '/runtime/child')}
       {app('B', childOrigin + '/runtime/child')}
     </>}
-  </MinisterProvider>
+  </MFrameProvider>
 }
 
 createRoot(document.getElementById('app')).render(<StrictMode><Host /></StrictMode>)

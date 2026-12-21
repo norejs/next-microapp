@@ -5,7 +5,7 @@ import { build, preview } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import { compatibilityFixture } from './fixture.mjs'
 import { verifyNativeRouting } from './verify-native-routing.mjs'
-import { verifyMicroApp } from './verify-micro-app.mjs'
+import { verifyMFrame } from './verify-mframe.mjs'
 import { verifyShowcase } from './verify-showcase.mjs'
 import { catalogBase, catalogExternal } from './showcase-paths.mjs'
 import { chromium, expect, firefox, webkit } from '@playwright/test'
@@ -15,6 +15,7 @@ const outDir = await mkdtemp(join(process.cwd(), 'dist/compatibility-'))
 let server
 let child
 const strictReplay = process.argv.includes('--react-development')
+const mframeOnly = process.argv.includes('--mframe-only') || process.argv.includes('--micro-only')
 if (strictReplay) process.env.NODE_ENV = 'development'
 try {
   await build({
@@ -44,16 +45,16 @@ try {
     const childEntry = childOrigin + '/frame/catalog/' + Buffer.from(new URL(url).origin).toString('base64url')
     const browser = await engine.launch()
     try {
-      if (!process.argv.includes('--native-only') && !process.argv.includes('--micro-only')) {
+      if (!process.argv.includes('--native-only') && !mframeOnly) {
         await verifyShowcase(browser, new URL(url).origin)
         console.log(engine.name(), 'showcase interactions and SDK examples passed')
       }
       if (process.argv.includes('--showcase-only')) continue
       if (!process.argv.includes('--native-only')) {
-        await verifyMicroApp(browser, new URL(url).origin, childOrigin, { strictReplay })
-        console.log(engine.name(), 'MicroApp integration, native and controlled routing, scope, height and cleanup passed')
+        await verifyMFrame(browser, new URL(url).origin, childOrigin, { strictReplay })
+        console.log(engine.name(), 'MFrame integration, native and controlled routing, scope, height and cleanup passed')
       }
-      if (process.argv.includes('--micro-only')) continue
+      if (mframeOnly) continue
       await verifyNativeRouting(browser, new URL(url).origin)
       console.log(engine.name(), 'native iframe routing passed: push, replace, query/hash, history, reload and menu retention')
       if (process.argv.includes('--native-only')) continue

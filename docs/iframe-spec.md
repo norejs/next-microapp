@@ -1,10 +1,10 @@
-# Minister Frame protocol
+# MFrame protocol
 
 [简体中文](iframe-spec.zh-CN.md)
 
-This document describes `@norejs/next-microapp@0.1.0-beta.3`. The [requirements](requirements.md) define the acceptance scope. The [integration guide](integration.md) uses the published npm package.
+This document describes `@norejs/mframe@0.1.0-beta.4`. The [requirements](requirements.md) define the acceptance scope. See the [integration guide](integration.md) for package setup.
 
-The [Host SDK specification](host-sdk-spec.md) describes the `MicroApp` React component and its bidirectional navigation contract.
+The [Host SDK specification](host-sdk-spec.md) describes the `MFrame` React component and its bidirectional navigation contract.
 
 ## 1. Integration and ownership
 
@@ -12,12 +12,12 @@ The host configures the app and instance IDs, child URL, mode, permitted capabil
 
 | Entry point | Behavior |
 | --- | --- |
-| `MinisterApp` with `mode="plain"` | URL-only embedding. `loaded` means the browser reported iframe load. |
-| `MinisterApp.nativeRouting` | Trusted same-origin native history observation and deep link mapping |
-| `MinisterApp` with `mode="connected"` | Handshake, optional controlled routing, status, sizing, calls, events and state |
-| `connectMinister(options)` | Framework-independent `navigate`, `emit`, `on`, `invoke`, `observeHeight`, `getSnapshot/subscribe` and `dispose` |
-| `MinisterApp.events` and `onClient` | Authorize child notifications and obtain a handle to emit events to the current instance |
-| `MinisterOutlet` and `MinisterWrap` | Opt into trusted same-origin rendering in a host-controlled outlet, with optional fallback |
+| `MFrame` with `mode="plain"` | URL-only embedding. `loaded` means the browser reported iframe load. |
+| `MFrame.nativeRouting` | Trusted same-origin native history observation and deep link mapping |
+| `MFrame` with `mode="connected"` | Handshake, optional controlled routing, status, sizing, calls, events and state |
+| `connectMFrame(options)` | Framework-independent `navigate`, `emit`, `on`, `invoke`, `observeHeight`, `getSnapshot/subscribe` and `dispose` |
+| `MFrame.events` and `onClient` | Authorize child notifications and obtain a handle to emit events to the current instance |
+| `MFrameOutlet` and `MFrameWrap` | Opt into trusted same-origin rendering in a host-controlled outlet, with optional fallback |
 
 Plain mode observes `loading`, `loaded` and `disposed`. Load alone establishes no HTTP status or application readiness. Connected mode observes `loading`, `connecting`, `ready`, `failed` and `disposed`. Connected is the SDK default unless native routing is configured. `ready` confirms the SDK connection. A child can emit its own business readiness event.
 
@@ -68,7 +68,7 @@ Fixed height ignores measurements. Auto height observes a content root with Resi
 
 - **Events** are scoped notifications. Either side can emit. Register permitted host handlers and unsubscribe when consumers leave.
 - **Capabilities** are child-to-host calls with increasing positive IDs. The child timeout or AbortSignal clears the pending call and sends cancellation. The host has its own deadline and signals the handler when cancelled. Tearing down or reconnecting ignores late results. Outcomes include `NOT_READY`, `UNKNOWN_CAPABILITY`, `TIMEOUT`, `ABORTED`, `DISCONNECTED` and `CAPABILITY_FAILED`. Calls are never automatically replayed. Business APIs decide whether a side effect completed.
-- **State** is a read-only JSON projection owned by the host. Welcome includes a full snapshot. Updates carry complete projections and increasing revisions. An empty object revokes delivered keys for future reads. A missing key and a null value are distinct. Reconnection clears the old projection. The client can read and subscribe through `getSnapshot/subscribe` or `useMinisterState`. Applications may already hold copies of prior values.
+- **State** is a read-only JSON projection owned by the host. Welcome includes a full snapshot. Updates carry complete projections and increasing revisions. An empty object revokes delivered keys for future reads. A missing key and a null value are distinct. Reconnection clears the old projection. The client can read and subscribe through `getSnapshot/subscribe` or `useMFrameState`. Applications may already hold copies of prior values.
 
 The host allows capabilities and events per instance. Two frames of one origin remain distinguishable by window and challenge. Host capabilities are an explicit place to request shared-state mutations.
 

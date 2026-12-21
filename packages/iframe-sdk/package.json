@@ -1,6 +1,6 @@
 {
-  "name": "@norejs/next-microapp",
-  "version": "0.1.0-beta.3",
+  "name": "@norejs/mframe",
+  "version": "0.1.0-beta.4",
   "type": "module",
   "exports": {
     ".": {
@@ -33,7 +33,7 @@
       "optional": true
     }
   },
-  "description": "Iframe micro-frontend SDK with React host and React Router adapters",
+  "description": "MFrame iframe SDK with React host and React Router adapters",
   "files": [
     "client.js",
     "client.d.ts",
@@ -53,12 +53,12 @@
   "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/norejs/next-microapp.git",
+    "url": "git+https://github.com/norejs/mframe.git",
     "directory": "packages/iframe-sdk"
   },
-  "homepage": "https://github.com/norejs/next-microapp#readme",
+  "homepage": "https://github.com/norejs/mframe#readme",
   "bugs": {
-    "url": "https://github.com/norejs/next-microapp/issues"
+    "url": "https://github.com/norejs/mframe/issues"
   },
   "keywords": [
     "micro-frontend",

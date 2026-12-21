@@ -1,4 +1,4 @@
-import { connectMinister } from '@norejs/next-microapp'
+import { connectMFrame } from '@norejs/mframe'
 
 document.querySelector('#build').textContent = __MINISTER_FIXTURE_APP_VERSION__
 const label = document.createElement('p')
@@ -16,7 +16,7 @@ function button(text, action) {
 }
 
 const hostOrigin = new URLSearchParams(location.search).get('hostOrigin')
-const client = hostOrigin ? connectMinister({ hostOrigin, appVersion: __MINISTER_FIXTURE_APP_VERSION__ }) : null
+const client = hostOrigin ? connectMFrame({ hostOrigin, appVersion: __MINISTER_FIXTURE_APP_VERSION__ }) : null
 client?.subscribe(() => { label.textContent = client.getSnapshot().state.role ?? '' })
 
 async function readInventory(method) {

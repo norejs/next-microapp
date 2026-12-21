@@ -1,8 +1,14 @@
-# Compatibility and acceptance
+# MFrame compatibility and acceptance
 
 [简体中文](README.zh-CN.md)
 
-The tested baseline is React 19 and React Router 7 Declarative on Chromium and Playwright WebKit. Browser acceptance covers trusted same-origin embedding and same-site cross-origin embedding. Validate deployment-specific permissions, Safari devices, cross-site login and additional router adapters in the target environment.
+| Surface | Beta.4 validation |
+| --- | --- |
+| Browsers | Chromium and Playwright WebKit. Test Safari devices and Firefox separately for your target environment. |
+| React | React 19. The package declares React 18 and 19 peers. React 18 is outside the current browser acceptance matrix. |
+| Routing | Default browser port and React Router 7 Declarative with `BrowserRouter`. Other router integrations need their own validation. |
+| Origins | Trusted same-origin embedding and same-site cross-origin embedding on different ports. Validate cross-site login and production embedding policies in the target environment. |
+| Package | Isolated tarball installation, TypeScript declarations, legacy exports, and the core client without React. |
 
 Run `npm run demo` for the [unified showcase](http://127.0.0.1:4327/showcase) and `npm run test:acceptance` for its Chromium and WebKit suite. The suite uses local child origins so that it can verify both embedding modes without relying on an external demo. [Contributor commands](../../CONTRIBUTING.md)
 
@@ -20,8 +26,8 @@ The native catalog uses its own `BrowserRouter`. The host maps the internal regr
 
 ## Upstream issue review
 
-The snapshot ranks Wujie and qiankun issues by comment count as an indicator of interest. It includes bugs, feature requests and discussions. Applying the findings to Minister requires checking the actual integration path. Native iframes preserve document-level style and URL rules. Portal, overlay geometry and browser history still have integration-specific limits.
+The snapshot ranks Wujie and qiankun issues by comment count as an indicator of interest. It includes bugs, feature requests and discussions. Use the [architecture comparison](../comparison.md) for current integration models. Apply findings to the actual integration path.
 
 [Wujie issue snapshot](wujie.md) · [qiankun issue snapshot](qiankun.md) · [Beta.2 report in Chinese](report.html) · [Detailed risk checks](focused-risks.md)
 
-For maintainer test commands, see [Contributing](../../CONTRIBUTING.md). For setup, install the [published npm package](../integration.md).
+For maintainer test commands, see [Contributing](../../CONTRIBUTING.md). For installation and setup, see the [quickstart](../quickstart.md).

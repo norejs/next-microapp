@@ -1,5 +1,5 @@
 {
-  "name": "next-microapp-repo",
+  "name": "mframe-workspace",
   "private": true,
   "workspaces": [
     "packages/*"

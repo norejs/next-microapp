@@ -1,7 +1,7 @@
 import React from 'react'
 import { AppBar, Box, Button, CssBaseline, List, ListItemButton, Paper, Toolbar, Typography } from '@mui/material'
 import { BrowserRouter } from 'react-router'
-import { MinisterApp } from '@norejs/next-microapp/react'
+import { MFrame } from '@norejs/mframe/react'
 import { CatalogPages } from './catalog.jsx'
 import { nativeCheckBase } from './showcase-paths.mjs'
 
@@ -66,7 +66,7 @@ export function NativeWorkspace() {
         <Typography component="h1" variant="h4" sx={{ mb: 2, fontWeight: 750 }}>{active ? 'Catalog' : 'Overview'}</Typography>
         {!active && <Button variant="contained" onClick={() => select(true)}>Open Catalog</Button>}
         {visited && <Paper variant="outlined" hidden={!active} sx={{ overflow: 'hidden' }}>
-          <MinisterApp url={frameBase} title="Catalog iframe" height="max(640px, calc(100vh - 170px))"
+          <MFrame url={frameBase} title="Catalog iframe" height="max(640px, calc(100vh - 170px))"
             nativeRouting={{ base: catalogBase, fallback: defaultRoute, active,
               onChange(route) { observedRoute.current = route },
             }} />

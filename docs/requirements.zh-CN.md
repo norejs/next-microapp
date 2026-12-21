@@ -1,12 +1,12 @@
-# Minister 首期产品需求
+# MFrame 首期产品需求
 
 [English](requirements.md)
 
-本文定义 `norejs/next-microapp` 的首期目标、范围和验收条件。当前参考实现为 [iframe SDK](../packages/iframe-sdk/README.md) 和 [React/Vite 验收案例](../experiments/iframe-render/README.md)，接口和时序见 [技术规范](iframe-spec.zh-CN.md)。
+本文定义 MFrame 的首期目标、范围和验收条件。当前参考实现为 [iframe SDK](../packages/iframe-sdk/README.md) 和 [React/Vite 验收案例](../experiments/iframe-render/README.md)，接口和时序见 [技术规范](iframe-spec.zh-CN.md)。
 
 ## 1. 产品目标
 
-Minister 让宿主通过组件嵌入独立部署的 Web 应用。子应用在 iframe 内运行，沿用自身的页面、业务路由、构建和部署方式。宿主保留页面外壳、入口授权和主导航。
+MFrame 让宿主通过组件嵌入独立部署的 Web 应用。子应用在 iframe 内运行，沿用自身的页面、业务路由、构建和部署方式。宿主保留页面外壳、入口授权和主导航。
 
 业务开发者在应用入口完成接入后，页面可以继续使用自己的路由器和样式体系，并通过 SDK 读取共享状态、发送事件和调用宿主能力。SDK 统一处理浏览器消息、来源校验、请求配对、路由同步、高度测量和卸载清理。
 
@@ -30,8 +30,8 @@ Minister 让宿主通过组件嵌入独立部署的 Web 应用。子应用在 if
 
 | 编号 | 首期需求 | 验收条件 |
 | --- | --- | --- |
-| R05 | **样式隔离。** iframe 内页面使用独立文档。通过同源 `MinisterWrap` 渲染的子应用 UI 进入指定 `MinisterOutlet` 的 Shadow Root，组件样式随之加载。宿主可显式提供主题变量。 | 子应用设置通用标签、类名或重置样式时，宿主按钮、排版和布局保持原值。宿主的同名选择器也不会覆盖子应用组件样式。验证主题变量按约定传入。 |
-| R06 | **宿主弹层。** 默认通过跨源能力调用让宿主渲染共享组件。受信任的同源应用可显式启用 `MinisterWrap`，由 iframe 内的 React 创建组件并渲染到宿主指定位置。SDK 为支持的组件提供弹窗及嵌套 Portal 的目标容器。 | 使用 Dialog 和 Select 验证层级、Tab、Esc、键盘选择、确认或取消后焦点返回。切走时清理弹层、滚动锁和交互状态。对照宿主与弹层样式，打开弹层期间工作区高度保持稳定。 |
+| R05 | **样式隔离。** iframe 内页面使用独立文档。通过同源 `MFrameWrap` 渲染的子应用 UI 进入指定 `MFrameOutlet` 的 Shadow Root，组件样式随之加载。宿主可显式提供主题变量。 | 子应用设置通用标签、类名或重置样式时，宿主按钮、排版和布局保持原值。宿主的同名选择器也不会覆盖子应用组件样式。验证主题变量按约定传入。 |
+| R06 | **宿主弹层。** 默认通过跨源能力调用让宿主渲染共享组件。受信任的同源应用可显式启用 `MFrameWrap`，由 iframe 内的 React 创建组件并渲染到宿主指定位置。SDK 为支持的组件提供弹窗及嵌套 Portal 的目标容器。 | 使用 Dialog 和 Select 验证层级、Tab、Esc、键盘选择、确认或取消后焦点返回。切走时清理弹层、滚动锁和交互状态。对照宿主与弹层样式，打开弹层期间工作区高度保持稳定。 |
 
 ## 4. 通信与共享状态
 

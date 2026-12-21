@@ -39,9 +39,10 @@ export interface MinisterNativeRouting {
   replace?(hostPath: string): void
 }
 
-export interface MinisterAppProps {
+export interface MFrameUrlProps {
   /** With nativeRouting, pass the same-origin child base URL without search or hash. */
   url: string
+  src?: never
   mode?: 'plain' | 'connected'
   /** Observes the child's native history. Incompatible with controlled route props. */
   nativeRouting?: MinisterNativeRouting
@@ -86,23 +87,32 @@ export interface HostNavigationPort {
 export interface MinisterProviderProps {
   children?: ReactNode
   navigation?: HostNavigationPort
-  /** State sent to each MicroApp in this scope. Pass an empty object to clear it without disconnecting. */
+  /** State sent to each MFrame using src in this scope. Pass an empty object to clear it without disconnecting. */
   sharedState?: SharedState
 }
 
-export interface MicroAppProps extends Omit<MinisterAppProps,
-  'url' | 'mode' | 'nativeRouting' | 'path' | 'routeEpoch' | 'onNavigate' | 'sharedState' | 'onClient'>,
+export interface MFrameSourceProps extends Omit<MFrameUrlProps,
+  'url' | 'src' | 'mode' | 'nativeRouting' | 'path' | 'routeEpoch' | 'onNavigate' | 'sharedState' | 'onClient'>,
   Pick<IframeHTMLAttributes<HTMLIFrameElement>, 'className' | 'style'> {
   src: string
+  url?: never
   connected?: boolean
   active?: boolean
   routing?: { mode?: 'native' | 'controlled'; base: string; fallback?: string }
 }
 
+export type MFrameProps = MFrameSourceProps | MFrameUrlProps
+export function MFrame(props: MFrameProps): ReactElement
+/** @deprecated Use MFrameProps. */
+export interface MinisterAppProps extends MFrameUrlProps {}
+/** @deprecated Use MFrameSourceProps. */
+export interface MicroAppProps extends MFrameSourceProps {}
+/** @deprecated Use MFrame with src. */
 export function MicroApp(props: MicroAppProps): ReactElement
 export function MinisterProvider(props: MinisterProviderProps): ReactElement
 export function useMinisterNavigate(): HostNavigationPort['navigate']
-export function MinisterApp(props: MinisterAppProps): ReactElement
+/** @deprecated Use MFrame. */
+export function MinisterApp(props: MFrameProps): ReactElement
 
 export interface MinisterChildProviderProps extends Pick<ConnectMinisterOptions, 'hostOrigin' | 'appVersion' | 'urls'> {
   children?: ReactNode
@@ -132,3 +142,21 @@ export function MinisterOutlet(props: MinisterOutletProps): ReactElement
 export function MinisterWrap(props: MinisterWrapProps): ReactNode
 
 export function useMinisterState(client: Pick<MinisterClient, 'getSnapshot' | 'subscribe'>): MinisterSnapshot
+
+export {
+  MinisterProvider as MFrameProvider,
+  MinisterChildProvider as MFrameChildProvider,
+  MinisterOutlet as MFrameOutlet,
+  MinisterWrap as MFrameWrap,
+  useMinisterActions as useMFrameActions,
+  useMinisterNavigate as useMFrameNavigate,
+  useMinisterSharedState as useMFrameSharedState,
+  useMinisterState as useMFrameState,
+}
+
+export type {
+  MinisterProviderProps as MFrameProviderProps,
+  MinisterChildProviderProps as MFrameChildProviderProps,
+  MinisterOutletProps as MFrameOutletProps,
+  MinisterWrapProps as MFrameWrapProps,
+}

@@ -1,36 +1,32 @@
-# Integrate Minister Frame
+# Integrate MFrame
 
 [简体中文](integration.zh-CN.md)
 
-This guide covers the `MinisterApp` API. For the `MicroApp` component introduced in version `0.1.0-beta.3`, see the [quickstart](quickstart.md) and [MicroApp guide](micro-app.md).
+This guide covers existing `MFrame` integrations that use `url` and need per-instance control over routing and state. To start an integration with `src`, use the [quickstart](quickstart.md) and [MFrame guide](mframe.md).
 
-## Install from npm
+## Dependencies
 
-```sh
-npm install @norejs/next-microapp@0.1.0-beta.3
-```
-
-The core `connectMinister` entry works without React. The React entry uses your application's React and React DOM. Install React Router 7 to use the Declarative router adapter.
+Follow the [installation steps](quickstart.md#install-from-npm). The core `connectMFrame` entry works without React. The React entry uses your application's React and React DOM. Install React Router 7 to use the Declarative router adapter.
 
 ## Choose the host mode
 
 | Use case | Integration |
 | --- | --- |
-| Embed an existing page | Render `<MinisterApp mode="plain" url={entry} />`. The iframe uses the application's original URL, document and router. |
+| Embed an existing page | Render `<MFrame mode="plain" url={entry} />`. The iframe uses the application's original URL, document and router. |
 | Observe native routes in a trusted same-origin iframe | Enable `nativeRouting`. The child keeps its existing router. |
-| Exchange state, events or route updates | Use `mode="connected"` and initialize `connectMinister()` in the child. This works across origins where embedding is permitted. |
-| Render child overlays in the host | Use host capabilities across origins. For trusted same-origin React apps, opt into `portal` and pair `MinisterOutlet` with `MinisterWrap`. |
+| Exchange state, events or route updates | Use `mode="connected"` and initialize `connectMFrame()` in the child. This works across origins where embedding is permitted. |
+| Render child overlays in the host | Use host capabilities across origins. For trusted same-origin React apps, opt into `portal` and pair `MFrameOutlet` with `MFrameWrap`. |
 
 Same origin requires the same scheme, hostname and port. Restrict same-origin Portal and route observation to trusted applications. The child's embedding policy still applies. [Deployment and policies](deployment.md)
 
 ### Same-origin native routing
 
 ```tsx
-import { MinisterApp } from '@norejs/next-microapp/react'
+import { MFrame } from '@norejs/mframe/react'
 
 export function Catalog() {
   return (
-    <MinisterApp
+    <MFrame
       url="/apps/catalog"
       title="Catalog"
       nativeRouting={{ base: '/catalog', fallback: '/products' }}
@@ -51,8 +47,8 @@ Use `path`, `routeEpoch` and `onNavigate` for SDK-controlled routing. Choose one
 
 ```tsx
 import { useSyncExternalStore } from 'react'
-import { MinisterApp } from '@norejs/next-microapp/react'
-import { createPathnameController } from '@norejs/next-microapp/router'
+import { MFrame } from '@norejs/mframe/react'
+import { createPathnameController } from '@norejs/mframe/router'
 
 // Initialize once in the host browser entry.
 const routes = createPathnameController(window)
@@ -64,7 +60,7 @@ export function Catalog({ locale }: { locale: string }) {
   if (path === null) return null
 
   return (
-    <MinisterApp
+    <MFrame
       appId="catalog"
       mode="connected"
       title="Catalog"
@@ -92,30 +88,30 @@ Initialize the SDK once in the child's browser entry. Pass the client through th
 import { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Link, Route, Routes } from 'react-router'
-import { connectMinister } from '@norejs/next-microapp'
-import { useMinisterState } from '@norejs/next-microapp/react'
-import { MinisterRouter } from '@norejs/next-microapp/router'
+import { connectMFrame } from '@norejs/mframe'
+import { useMFrameState } from '@norejs/mframe/react'
+import { MFrameRouter } from '@norejs/mframe/router'
 
 const root = document.getElementById('root')!
-const client = connectMinister({
+const client = connectMFrame({
   hostOrigin: 'https://admin.example.com',
   urls: { hostBase: '/catalog', assetBase: '/media/catalog/', apiBase: '/api/' },
 })
 const initialPath = location.pathname + location.search + location.hash
 
 function Child() {
-  const snapshot = useMinisterState(client)
+  const snapshot = useMFrameState(client)
   useEffect(() => client.observeHeight(root), [])
 
   return (
-    <MinisterRouter client={client}
+    <MFrameRouter client={client}
       route={{ path: snapshot.route ?? initialPath, revision: snapshot.routeRevision }}>
       <p>{String(snapshot.state.locale ?? 'en-US')}</p>
       <Routes>
         <Route path="/products" element={<Link to="/products/42">Open product</Link>} />
         <Route path="/products/42" element={<Link to="/products">Back to catalog</Link>} />
       </Routes>
-    </MinisterRouter>
+    </MFrameRouter>
   )
 }
 
@@ -124,33 +120,33 @@ createRoot(root).render(<Child />)
 
 Set `height="auto"` and optionally `minHeight` and `maxHeight` in the host. Measure a content root sized by document flow. If its size depends on the iframe viewport, use content-driven layout or configure a fixed height. Preserve child scrolling beyond the maximum.
 
-Use `client.on()` and `client.emit()` for events. Use `client.invoke()` for a registered host capability. Shared state is a host-owned read-only projection, available through `useMinisterState(client)` or `getSnapshot/subscribe`. Dispose the client when you tear down the application root. Provide standalone behavior for optional host capabilities.
+Use `client.on()` and `client.emit()` for events. Use `client.invoke()` for a registered host capability. Shared state is a host-owned read-only projection, available through `useMFrameState(client)` or `getSnapshot/subscribe`. Dispose the client when you tear down the application root. Provide standalone behavior for optional host capabilities.
 
-Configure `urls.hostBase` to generate shareable host links. Configure `MinisterRouter.documentBase` when the child document has its own route prefix. Use `permalink` for custom link mapping. Query strings and hashes follow the selected route.
+Configure `urls.hostBase` to generate shareable host links. Configure `MFrameRouter.documentBase` when the child document has its own route prefix. Use `permalink` for custom link mapping. Query strings and hashes follow the selected route.
 
 ## Assets, styles and overlays
 
 When a node is rendered into the host document, the browser resolves its ordinary relative `href` and `src` there. Use `client.urls.asset(record.thumbnail)` for a child resource URL and `fetch(client.urls.api('catalog/42'), options)` for a business API request. These helpers resolve URLs against the configured child bases. They use the child origin's root by default. Normal Fetch options and cross-origin policies apply.
 
-A cross-origin iframe can request a host-rendered picker or dialog through a capability. For a trusted same-origin React application, pass `portal` to `MinisterApp` and declare an outlet.
+A cross-origin iframe can request a host-rendered picker or dialog through a capability. For a trusted same-origin React application, pass `portal` to `MFrame` and declare an outlet.
 
 ```tsx
-import { MinisterApp, MinisterOutlet, MinisterProvider } from '@norejs/next-microapp/react'
+import { MFrame, MFrameOutlet, MFrameProvider } from '@norejs/mframe/react'
 
-<MinisterProvider>
-  <MinisterOutlet name="overlay" isolateInstances />
-  <MinisterApp appId="catalog" url="/apps/catalog" portal />
-</MinisterProvider>
+<MFrameProvider>
+  <MFrameOutlet name="overlay" isolateInstances />
+  <MFrame appId="catalog" url="/apps/catalog" portal />
+</MFrameProvider>
 ```
 
-In the child, render into the instance container supplied to `MinisterWrap`.
+In the child, render into the instance container supplied to `MFrameWrap`.
 
 ```tsx
-import { MinisterWrap } from '@norejs/next-microapp/react'
+import { MFrameWrap } from '@norejs/mframe/react'
 
-<MinisterWrap outlet="overlay" fallback={<LocalProductDialog />}>
+<MFrameWrap outlet="overlay" fallback={<LocalProductDialog />}>
   {container => <ProductDialog container={container} onConfirm={deleteProduct} />}
-</MinisterWrap>
+</MFrameWrap>
 ```
 
 Pass that container to nested overlays such as a Dialog's Select. With `isolateInstances`, the instance uses its own Shadow Root. Include component styles with the portal content or inject them into that root. Outlet-level `css` lives outside the instance root.

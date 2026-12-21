@@ -1,26 +1,28 @@
-# Minister Frame 快速开始
+# MFrame 快速开始
 
 [English](quickstart.md)
 
-Minister Frame 让 React 宿主用一个 iframe 挂载现有 Web 应用。子应用保留自己的页面、路由和部署。需要时再开启宿主路由同步和跨应用通讯。
+MFrame 让 React 宿主用一个 iframe 挂载现有 Web 应用。子应用保留自己的页面、路由和部署。需要时再开启宿主路由同步和跨应用通讯。
 
-## 从 npm 接入
+## 从 npm 安装
 
-安装包含 `MicroApp` 的 beta 版本。宿主项目使用自己的 React 与 React DOM。
+在 React 宿主项目中安装 beta 版本。宿主继续使用自己的 React 与 React DOM。
 
 ```sh
-npm install @norejs/next-microapp@0.1.0-beta.3
+npm install @norejs/mframe@0.1.0-beta.4
 ```
 
+## 嵌入页面
+
 ```tsx
-import { MicroApp } from '@norejs/next-microapp/react'
+import { MFrame } from '@norejs/mframe/react'
 
 export function CatalogWorkspace() {
-  return <MicroApp src="/admin/catalog/" title="商品管理" height={600} />
+  return <MFrame src="/admin/catalog/" title="商品管理" height={600} />
 }
 ```
 
-把 `src` 换成浏览器可以打开并允许嵌入的子应用入口。省略 `routing` 时，导航留在 iframe 内。希望同步宿主地址栏时，添加 `routing={{ base: '/catalog', fallback: '/products' }}`。宿主 URL `/catalog/products/42` 会映射到 iframe URL `/admin/catalog/products/42`。
+把 `src` 换成浏览器可以打开并允许嵌入的子应用入口。省略 `routing` 时，导航留在 iframe 内。可信同源子应用可加 `routing={{ base: '/catalog', fallback: '/products' }}` 同步宿主地址栏。宿主 URL `/catalog/products/42` 会映射到 iframe URL `/admin/catalog/products/42`。跨源同步需要子应用接入 SDK 并使用受控路由。 [路由与通讯接入](mframe.zh-CN.md)
 
 ## 统一体验站
 
@@ -40,4 +42,4 @@ npm run demo
 | [React Admin 商品工作区](http://127.0.0.1:4327/showcase/catalog/products/1) | 编辑商品、选择共享元数据、保存，验证宿主弹层和页面返回 |
 | [弹层模式](http://127.0.0.1:4327/showcase/overlay) | 对比 iframe 内弹窗、覆盖宿主的全局弹窗和右侧抽屉。使用弹层内的选择器，再用 Escape 验证焦点返回 |
 
-[当前 API 的详细接入指南](micro-app.zh-CN.md)涵盖宿主导航、共享状态、通讯、高度和弹层。
+[接入指南](mframe.zh-CN.md) · [方案对比](comparison.zh-CN.md) · [部署与排障](deployment.zh-CN.md)

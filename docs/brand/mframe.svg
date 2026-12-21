@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="mframe-title">
+  <title id="mframe-title">MFrame</title>
+  <rect width="32" height="32" rx="9" fill="#3432a0"/>
+  <g fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8" y="9" width="16" height="14" rx="2.5"/>
+    <path d="M13 9v14"/>
+    <rect x="16" y="12.5" width="5" height="7" rx="1"/>
+  </g>
+</svg>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { expect } from '@playwright/test'
 import { chromium, webkit } from 'playwright'
-import { createPathnameController } from '@norejs/next-microapp/router'
+import { createPathnameController } from '@norejs/mframe/router'
 import { detailPath, listPath } from './routes.js'
 
 function verifyPathnameController() {

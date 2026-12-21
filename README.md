@@ -1,27 +1,29 @@
-# Minister Frame
+# MFrame
+
+<img src="docs/brand/mframe.svg" width="56" height="56" alt="">
 
 [简体中文](README.zh-CN.md)
 
-Embed independently deployed Web applications in an iframe. The host keeps its page shell and browser navigation. The child keeps its existing document, build and backend. Opt into route delegation, events, shared state, host capabilities and automatic height through the SDK.
+MFrame is a React SDK for integrating independently deployed Web applications. Mount an existing URL with `<MFrame src="…" />`. The browser loads the child in an iframe, the host owns its page shell, and the child keeps its build, router and backend.
 
-![Minister Frame architecture](docs/architecture.en.svg)
+A native iframe is enough when an embedded page only needs to display. MFrame adds routing, state, messages, sizing and recovery when the embedded app needs to work with the host. A trusted same-origin React child can also opt into host-rendered Portal content. [Compare native iframe, Wujie, qiankun 3 and ESMApp](docs/comparison.md)
 
-[Quickstart](docs/quickstart.md) · [MicroApp guide](docs/micro-app.md) · [MinisterApp integration](docs/integration.md) · [Protocol](docs/iframe-spec.md) · [Illustrated architecture](docs/architecture.en.html) · [Changelog](CHANGELOG.md)
+![MFrame architecture](docs/architecture.en.svg)
 
-## Install from npm
+[Quickstart](docs/quickstart.md) · [Integration guide](docs/mframe.md) · [Deployment and troubleshooting](docs/deployment.md) · [Protocol](docs/iframe-spec.md) · [Illustrated architecture](docs/architecture.en.html) · [Changelog](CHANGELOG.md)
+
+## Get started
 
 ```sh
-npm install @norejs/next-microapp@0.1.0-beta.3
+npm install @norejs/mframe@0.1.0-beta.4
 ```
 
-Use `@norejs/next-microapp/react` in a React host. A plain iframe can load any URL that permits embedding, with no SDK setup in the child.
-
 ```tsx
-import { MicroApp } from '@norejs/next-microapp/react'
+import { MFrame } from '@norejs/mframe/react'
 
 export function Catalog() {
   return (
-    <MicroApp
+    <MFrame
       title="Catalog"
       src="https://catalog.example.com/products"
       height={620}
@@ -30,7 +32,7 @@ export function Catalog() {
 }
 ```
 
-Use connected mode for SDK communication across origins. Trusted same-origin applications can use native iframe route observation and opt into React Portal rendering in a host outlet. [Integration examples](docs/integration.md) · [Deployment and permissions](docs/deployment.md)
+Add the child SDK for connected mode, or configure native routing for a trusted same-origin child that already has a router. [Integration examples](docs/mframe.md)
 
 ## Try the showcase
 
@@ -41,5 +43,3 @@ From the repository root, run `npm run demo` after installing dependencies. The 
 The acceptance suite covers React 19, React Router 7 Declarative, same-origin Portal and same-site cross-origin embedding in Chromium and Playwright WebKit. Validate cross-site identity, Safari devices, non-reference router adapters and production embedding policies in your deployment. [Compatibility and evidence](docs/compatibility/README.md)
 
 [SDK API](packages/iframe-sdk/README.md) · [Requirements](docs/requirements.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
-
-[ESMApp](https://github.com/norejs/ESMApp) provides a separate application contract for full-stack SSR workspaces.

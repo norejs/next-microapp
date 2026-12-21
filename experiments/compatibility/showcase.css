@@ -110,16 +110,7 @@ body:has(.mf-frame-dark) { background: var(--mf-dark-surface); }
   letter-spacing: -.02em;
   text-decoration: none;
 }
-.mf-brand span {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-.mf-brand svg { width: 20px; height: 20px; }
+.mf-brand img { display: block; flex: none; }
 .mf-top nav a, .mf-sidebar nav a { color: var(--foreground); }
 
 .mf-shell { flex: 1; display: grid; grid-template-columns: 205px minmax(0, 1fr); }

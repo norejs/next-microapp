@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { expect } from '@playwright/test'
 import { routerBase, runtimeCheckBase } from './showcase-paths.mjs'
 
-export async function verifyMicroApp(browser, origin, otherOrigin, { strictReplay = false } = {}) {
+export async function verifyMFrame(browser, origin, otherOrigin, { strictReplay = false } = {}) {
   const page = await browser.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -167,7 +167,7 @@ export async function verifyMicroApp(browser, origin, otherOrigin, { strictRepla
     await verifyRouterProvider(page, origin, traverse)
     assert.deepEqual(errors, [])
   } catch (error) {
-    console.error('MicroApp at', page.url(), 'frames', page.frames().map(frame => frame.url()), 'errors', errors)
+    console.error('MFrame at', page.url(), 'frames', page.frames().map(frame => frame.url()), 'errors', errors)
     throw error
   } finally {
     releaseSlow?.()

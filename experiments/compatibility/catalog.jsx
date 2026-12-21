@@ -8,8 +8,8 @@ import {
 } from '@mui/material'
 import { ArrowLeft, ArrowUpRight, NotebookPen, Search, Tags, Trash2 } from 'lucide-react'
 import { Link as RouterLink } from 'react-router'
-import { MinisterWrap, useMinisterState } from '@norejs/next-microapp/react'
-import { MinisterRouter } from '@norejs/next-microapp/router'
+import { MFrameWrap, useMFrameState } from '@norejs/mframe/react'
+import { MFrameRouter } from '@norejs/mframe/router'
 
 function WorkspaceLayout({ children }) {
   return <Box component="main" id="main-content" sx={{ px: { xs: 1.5, sm: 3 }, py: { xs: 2, sm: 2.5 }, bgcolor: 'background.default' }}>
@@ -317,7 +317,7 @@ function CatalogApplication({ client, documentBase, target }) {
     pickMetadata: selected => client.invoke('metadata.pick', { selected }),
     onSaved: record => client.emit('catalog.saved', { name: record.name }),
   }), [client])
-  const snapshot = useMinisterState(client)
+  const snapshot = useMFrameState(client)
   const root = React.useRef(null)
   const [overlay, setOverlay] = React.useState(null)
   const cache = React.useMemo(() => target
@@ -333,12 +333,12 @@ function CatalogApplication({ client, documentBase, target }) {
   const content = <div data-testid="catalog-content" ref={root} style={{ display: 'flow-root' }}>
     {target && <div data-catalog-overlays="" ref={setOverlay} />}
     {snapshot.route && (!target || overlay) ? (
-      <MinisterRouter client={client} documentBase={documentBase}
+      <MFrameRouter client={client} documentBase={documentBase}
         route={{ path: snapshot.route, revision: snapshot.routeRevision }}>
         <style>{'.isolation-probe { color: rgb(177, 22, 50) !important; }'}</style>
         <span className="isolation-probe" data-testid="catalog-style-probe" hidden />
         <CatalogPages services={services} theme={theme} />
-      </MinisterRouter>
+      </MFrameRouter>
     ) : <p>Connecting to workspace…</p>}
   </div>
 
@@ -347,5 +347,5 @@ function CatalogApplication({ client, documentBase, target }) {
 
 export default function Catalog({ client, documentBase, renderInHost }) {
   const render = target => <CatalogApplication client={client} documentBase={documentBase} target={target} />
-  return renderInHost ? <MinisterWrap outlet="workspace">{render}</MinisterWrap> : render()
+  return renderInHost ? <MFrameWrap outlet="workspace">{render}</MFrameWrap> : render()
 }

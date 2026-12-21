@@ -25,7 +25,7 @@
 
 ## 通过 SDK 接入
 
-宿主使用 `MinisterApp` 和 `MinisterOutlet`；子应用使用 `connectMinister` 与 `MinisterWrap`。消息校验、路由传递、高度更新、调用与取消都由 [SDK](../../packages/iframe-sdk/README.md) 处理。业务保留路由映射、选择器和提交逻辑。
+宿主使用 `MFrame` 和 `MFrameOutlet`；子应用使用 `connectMFrame` 与 `MFrameWrap`。消息校验、路由传递、高度更新、调用与取消都由 [SDK](../../packages/iframe-sdk/README.md) 处理。业务保留路由映射、选择器和提交逻辑。
 
 「测试通信」用 `emit` 发送事件，经宿主回发后由子应用用 `on` 接收。跨源选择器经 `invoke` 执行。选择器打开时移除跨源 iframe，测试断言能力收到取消信号。同源切换时，测试断言宿主中的 Dialog 与 Select 都清理，宿主恢复可交互。
 

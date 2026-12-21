@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.4
+
+- Adopt MFrame across the repository, documentation, showcase and logo. Publish the SDK as `@norejs/mframe`.
+- Use `MFrame` for both the iframe-style `src` API and existing `url` integrations. Keep `MinisterApp`, `MicroApp` and the existing SDK helpers as compatibility aliases. Retain the `minister:iframe` protocol.
+
 ## 0.1.0-beta.3
 
 - Add `MicroApp` with an iframe-style `src` prop, shell-level shared state and opt-in routing.

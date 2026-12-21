@@ -1,8 +1,8 @@
 import React from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { connectMinister } from '@norejs/next-microapp'
-import { MinisterApp } from '@norejs/next-microapp/react'
+import { connectMFrame } from '@norejs/mframe'
+import { MFrame } from '@norejs/mframe/react'
 
 const params = new URLSearchParams(location.search)
 const element = document.getElementById('root')
@@ -18,7 +18,7 @@ if (params.has('noResourceTiming')) {
 
 if (parentOrigin) {
   if (connected) {
-    const client = connectMinister({ hostOrigin: parentOrigin, appVersion: 'memory-fixture' })
+    const client = connectMFrame({ hostOrigin: parentOrigin, appVersion: 'memory-fixture' })
     client.on('ping', value => client.emit('pong', value))
   }
   flushSync(() => root.render(<label>Draft <input /></label>))
@@ -35,7 +35,7 @@ if (parentOrigin) {
 
   function frame(id, ready, status) {
     return connected
-      ? <MinisterApp key={id} appId={id} title={id} url={url.href} height={140}
+      ? <MFrame key={id} appId={id} title={id} url={url.href} height={140}
           onStatus={value => {
             status[id] = value.phase + (value.code ? ':' + value.code : '')
             if (value.phase === 'ready') ready(id)

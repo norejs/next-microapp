@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { connectMinister } from '@norejs/next-microapp'
-import { MinisterWrap, useMinisterState } from '@norejs/next-microapp/react'
+import { connectMFrame } from '@norejs/mframe'
+import { MFrameWrap, useMFrameState } from '@norejs/mframe/react'
 
 const params = new URLSearchParams(location.search)
 const hostOrigin = document.querySelector('meta[name="minister-host-origin"]').content
 
 function Child({ client }) {
-  const snapshot = useMinisterState(client)
+  const snapshot = useMFrameState(client)
   const [response, setResponse] = useState('')
   const [opened, setOpened] = useState(false)
   const attach = params.get('attach')
@@ -26,14 +26,14 @@ function Child({ client }) {
     <button onClick={() => call('wait', 120)}>Time out</button>
     <span role="status">{response}</span>
     {attach && <button onClick={() => setOpened(true)}>Open {attach}</button>}
-    {opened && <MinisterWrap outlet="overlay" fallback={<p>Waiting for outlet</p>}><p>{attach}</p></MinisterWrap>}
+    {opened && <MFrameWrap outlet="overlay" fallback={<p>Waiting for outlet</p>}><p>{attach}</p></MFrameWrap>}
   </>
 }
 
 function App() {
   const [client, setClient] = useState(null)
   useEffect(() => {
-    const connection = connectMinister({ hostOrigin })
+    const connection = connectMFrame({ hostOrigin })
     setClient(connection)
     return connection.dispose
   }, [])

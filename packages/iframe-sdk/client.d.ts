@@ -82,4 +82,6 @@ export interface MinisterClient {
   dispose(): void
 }
 
-export function connectMinister(options?: ConnectMinisterOptions): MinisterClient
+export function connectMFrame(options?: ConnectMinisterOptions): MinisterClient
+export { connectMFrame as connectMinister }
+export type { ConnectMinisterOptions as ConnectMFrameOptions, MinisterClient as MFrameClient }

@@ -1,7 +1,7 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react'
 import {
-  MinisterChildProvider, MinisterWrap, useMinisterActions, useMinisterSharedState,
-} from '@norejs/next-microapp/react'
+  MFrameChildProvider, MFrameWrap, useMFrameActions, useMFrameSharedState,
+} from '@norejs/mframe/react'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import './showcase.css'
@@ -17,8 +17,8 @@ function InventoryPage({ detail }) {
 }
 
 function InventoryBridge() {
-  const { locale, theme } = useMinisterSharedState()
-  const { emit, invoke } = useMinisterActions()
+  const { locale, theme } = useMFrameSharedState()
+  const { emit, invoke } = useMFrameActions()
   const [workspace, setWorkspace] = useState('')
   const chinese = locale === 'zh-CN'
 
@@ -44,7 +44,7 @@ function InventoryRows() {
   const root = useRef(null)
   const [rows, setRows] = useState(1)
 
-  return <MinisterChildProvider contentRef={root}>
+  return <MFrameChildProvider contentRef={root}>
     <main className="mf-frame" ref={root}>
       <h1>Stock movements</h1>
       <div className="mf-controls mf-frame-controls">
@@ -58,7 +58,7 @@ function InventoryRows() {
         </li>)}
       </ul>
     </main>
-  </MinisterChildProvider>
+  </MFrameChildProvider>
 }
 
 const dialogStyles = `
@@ -142,7 +142,7 @@ function ApprovalDialog({ mode, onClose }) {
 function StockApproval() {
   const [mode, setMode] = useState(null)
   const trigger = useRef(null)
-  const { emit } = useMinisterActions()
+  const { emit } = useMFrameActions()
 
   function open(event, next) {
     trigger.current = event.currentTarget
@@ -166,10 +166,10 @@ function StockApproval() {
       <Button size="sm" type="button" onClick={event => open(event, 'host')}>Open host dialog</Button>
       <Button size="sm" type="button" variant="outline" onClick={event => open(event, 'drawer')}>Open host drawer</Button>
     </div>
-    {mode === 'frame' ? dialog : mode && <MinisterWrap outlet="overlay"
+    {mode === 'frame' ? dialog : mode && <MFrameWrap outlet="overlay"
       fallback={<p role="status">Waiting for the host overlay container</p>}>
       {dialog}
-    </MinisterWrap>}
+    </MFrameWrap>}
   </main>
 }
 
@@ -180,20 +180,20 @@ function RetryFrame() {
     <h1>Child unavailable</h1>
     <p>The demo child skipped the connection handshake.</p>
   </main>
-  return <MinisterChildProvider>
+  return <MFrameChildProvider>
     <main className="mf-frame">
       <h1>Connection restored</h1>
       <p>The child completed a fresh handshake.</p>
     </main>
-  </MinisterChildProvider>
+  </MFrameChildProvider>
 }
 
 export function ShowcaseFrame() {
   const [, , , example, detail] = location.pathname.split('/')
   switch (example) {
-    case 'bridge': return <MinisterChildProvider><InventoryBridge /></MinisterChildProvider>
+    case 'bridge': return <MFrameChildProvider><InventoryBridge /></MFrameChildProvider>
     case 'height': return <InventoryRows />
-    case 'overlay': return <MinisterChildProvider><StockApproval /></MinisterChildProvider>
+    case 'overlay': return <MFrameChildProvider><StockApproval /></MFrameChildProvider>
     case 'retry': return <RetryFrame />
     default: return <InventoryPage detail={detail === 'item'} />
   }

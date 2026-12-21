@@ -11,7 +11,7 @@ import { verifyRelease } from './verify-release.mjs'
 const execFile = promisify(execFileCallback)
 const require = createRequire(import.meta.url)
 const sdkDirectory = fileURLToPath(new URL('../../packages/iframe-sdk/', import.meta.url))
-const name = '@norejs/next-microapp'
+const name = '@norejs/mframe'
 
 async function pack(source, directory) {
   const { stdout } = await execFile('npm', ['pack', '--json', '--offline', '--ignore-scripts', source], { cwd: directory })
@@ -34,12 +34,12 @@ export async function verifyPackedConsumer({ archive, browser = false } = {}) {
     await installPacked(directory, [sdkArchive])
     await execFile(process.execPath, ['--input-type=module', '-e', `
       import assert from 'node:assert/strict'
-      import { connectMinister } from '${name}'
+      import { connectMFrame } from '${name}'
       assert.throws(() => import.meta.resolve('react'), { code: 'ERR_MODULE_NOT_FOUND' })
       globalThis.window = new EventTarget()
       window.parent = window
       window.location = new URL('https://child.example/workspace/products/1')
-      const client = connectMinister({
+      const client = connectMFrame({
         hostOrigin: 'https://host.example',
         urls: { hostBase: '/catalog', assetBase: '/media', apiBase: '/api' },
       })
@@ -66,26 +66,29 @@ export async function verifyPackedConsumer({ archive, browser = false } = {}) {
 
     await execFile(process.execPath, ['--input-type=module', '-e', `
       import assert from 'node:assert/strict'
-      import { connectMinister } from '${name}'
-      import { MicroApp, MinisterApp, MinisterChildProvider, MinisterOutlet, MinisterProvider,
-        MinisterWrap, useMinisterActions, useMinisterNavigate, useMinisterSharedState, useMinisterState } from '${name}/react'
-      import { createPathnameController, MinisterChildRouter, MinisterRouter, MinisterRouterProvider } from '${name}/router'
+      import { connectMFrame } from '${name}'
+      import { MicroApp, MinisterApp, MFrame, MFrameChildProvider, MFrameOutlet, MFrameProvider,
+        MFrameWrap, useMFrameActions, useMFrameNavigate, useMFrameSharedState, useMFrameState } from '${name}/react'
+      import { createPathnameController, MFrameChildRouter, MFrameRouter, MFrameRouterProvider } from '${name}/router'
       assert.throws(() => import.meta.resolve('${name}/host'), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' })
-      for (const value of [connectMinister, MicroApp, MinisterApp, MinisterChildProvider, MinisterOutlet, MinisterProvider,
-        MinisterWrap, useMinisterActions, useMinisterNavigate, useMinisterSharedState, useMinisterState,
-        createPathnameController, MinisterChildRouter, MinisterRouter, MinisterRouterProvider]) {
+      assert.equal(MicroApp, MFrame)
+      assert.equal(MinisterApp, MFrame)
+      assert.throws(() => MFrame({ src: '/new', url: '/old' }), /either src or url/)
+      for (const value of [connectMFrame, MicroApp, MFrame, MFrameChildProvider, MFrameOutlet, MFrameProvider,
+        MFrameWrap, useMFrameActions, useMFrameNavigate, useMFrameSharedState, useMFrameState,
+        createPathnameController, MFrameChildRouter, MFrameRouter, MFrameRouterProvider]) {
         assert.equal(typeof value, 'function')
       }
     `], { cwd: directory })
 
     await writeFile(join(directory, 'consumer.tsx'), `
       import React from 'react'
-      import { connectMinister } from '${name}'
-      import { MicroApp, MinisterApp, MinisterChildProvider, MinisterOutlet, MinisterProvider,
-        MinisterWrap, useMinisterActions, useMinisterNavigate, useMinisterSharedState, useMinisterState } from '${name}/react'
-      import type { HostNavigationPort } from '${name}/react'
-      import { createPathnameController, MinisterChildRouter, MinisterRouter, MinisterRouterProvider } from '${name}/router'
-      const client = connectMinister({ hostOrigin: 'https://host.example', urls: {
+      import { connectMFrame } from '${name}'
+      import { MicroApp, MinisterApp, MFrame, MFrameChildProvider, MFrameOutlet, MFrameProvider,
+        MFrameWrap, useMFrameActions, useMFrameNavigate, useMFrameSharedState, useMFrameState } from '${name}/react'
+      import type { HostNavigationPort, MFrameProps } from '${name}/react'
+      import { createPathnameController, MFrameChildRouter, MFrameRouter, MFrameRouterProvider } from '${name}/router'
+      const client = connectMFrame({ hostOrigin: 'https://host.example', urls: {
         hostBase: '/catalog', assetBase: '/media', apiBase: new URL('https://child.example/api/'),
       } })
       const controller = createPathnameController(window)
@@ -96,15 +99,17 @@ export async function verifyPackedConsumer({ archive, browser = false } = {}) {
         navigate: intent => intent.action === 'go' || intent.path.startsWith('/products'),
       }
       function Host() {
-        return <MinisterProvider navigation={navigation} sharedState={{ theme: 'dark' }}>
-          <MicroApp src="/apps/products" title="Products" routing={{ base: '/products' }}
+        return <MFrameProvider navigation={navigation} sharedState={{ theme: 'dark' }}>
+          <MFrame src="/apps/products" title="Products" routing={{ base: '/products' }}
             onStatus={status => status.route?.phase} />
-          <MicroApp src="https://reports.example/app" title="Reports" />
-          <MinisterOutlet name="modal" isolateInstances onContainer={element => element?.focus()} />
-          <MinisterApp url="/apps/inventory" nativeRouting={{ base: '/inventory', fallback: '/items',
+          <MFrame src="https://reports.example/app" title="Reports" />
+          <MicroApp src="/apps/legacy" />
+          <MinisterApp url="/apps/legacy-url" mode="plain" />
+          <MFrameOutlet name="modal" isolateInstances onContainer={element => element?.focus()} />
+          <MFrame url="/apps/inventory" nativeRouting={{ base: '/inventory', fallback: '/items',
             onChange(childPath, hostPath) { void [childPath, hostPath] },
           }} />
-          <MinisterApp
+          <MFrame
             url="https://child.example"
             path={routing.childPath(controller.getSnapshot())}
             onNavigate={routing.onNavigate}
@@ -113,45 +118,49 @@ export async function verifyPackedConsumer({ archive, browser = false } = {}) {
             capabilities={{ check(value, { signal }) { return signal.aborted ? null : value } }}
             onStatus={status => Promise.resolve(status.instanceId)}
           />
-        </MinisterProvider>
+        </MFrameProvider>
       }
       function Child() {
-        const snapshot = useMinisterState(client)
+        const snapshot = useMFrameState(client)
         void client.invoke('check', null, { signal: new AbortController().signal })
         void fetch(client.urls.api('catalog?tag=one'))
-        return <MinisterRouter client={client} route={{ path: snapshot.route ?? '/' }}>
-          <MinisterWrap outlet="modal">{target => <img src={client.urls.asset('item.png')} alt={target.tagName} />}</MinisterWrap>
-        </MinisterRouter>
+        return <MFrameRouter client={client} route={{ path: snapshot.route ?? '/' }}>
+          <MFrameWrap outlet="modal">{target => <img src={client.urls.asset('item.png')} alt={target.tagName} />}</MFrameWrap>
+        </MFrameRouter>
       }
       function ProjectedChild() {
-        const state = useMinisterSharedState()
-        const { emit } = useMinisterActions()
+        const state = useMFrameSharedState()
+        const { emit } = useMFrameActions()
         return <button onClick={() => emit('saved', state.theme)}>Save</button>
       }
       function ChildEntry() {
         const contentRef = React.useRef<HTMLElement>(null)
-        return <MinisterChildProvider contentRef={contentRef}>
-          <main ref={contentRef}><MinisterChildRouter><ProjectedChild /></MinisterChildRouter></main>
-        </MinisterChildProvider>
+        return <MFrameChildProvider contentRef={contentRef}>
+          <main ref={contentRef}><MFrameChildRouter><ProjectedChild /></MFrameChildRouter></main>
+        </MFrameChildProvider>
       }
       function DefaultHost() {
-        const navigate = useMinisterNavigate()
+        const navigate = useMFrameNavigate()
         return <>
           <button onClick={() => navigate({ action: 'push', path: '/products' })}>Products</button>
-          <MicroApp src="/apps/products" routing={{ base: '/products' }} />
+          <MFrame src="/apps/products" routing={{ base: '/products' }} />
         </>
       }
       function RouterHost() {
-        return <MinisterRouterProvider sharedState={{ locale: 'en' }}>
+        return <MFrameRouterProvider sharedState={{ locale: 'en' }}>
           <DefaultHost />
-        </MinisterRouterProvider>
+        </MFrameRouterProvider>
       }
-      void [Host, Child, ChildEntry, RouterHost]
+      const sourceProps: MFrameProps = { src: '/apps/products', routing: { base: '/products' } }
+      const urlProps: MFrameProps = { url: '/apps/products', mode: 'plain' }
+      void [Host, Child, ChildEntry, RouterHost, sourceProps, urlProps]
       // @ts-expect-error Shared state accepts JSON values only.
-      const invalid = <MinisterApp url="https://child.example" sharedState={{ now: new Date() }} />
-      // @ts-expect-error MicroApp takes the provider state directly.
-      const removed = <MicroApp src="/apps/products" share={['theme']} />
-      void [invalid, removed]
+      const invalid = <MFrame url="https://child.example" sharedState={{ now: new Date() }} />
+      // @ts-expect-error MFrame with src takes the provider state directly.
+      const removed = <MFrame src="/apps/products" share={['theme']} />
+      // @ts-expect-error The entry forms are mutually exclusive.
+      const mixed = <MFrame src="/apps/products" url="/apps/legacy" />
+      void [invalid, removed, mixed]
     `)
     const typescriptDirectory = dirname(require.resolve('typescript/package.json'))
     await execFile(process.execPath, [join(typescriptDirectory, 'bin', 'tsc'), '--noEmit',

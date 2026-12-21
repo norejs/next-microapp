@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useLocation, useNavigate } from 'react-router'
-import { connectMinister } from '@norejs/next-microapp'
-import { MinisterApp, useMinisterState } from '@norejs/next-microapp/react'
-import { createPathnameController } from '@norejs/next-microapp/router'
+import { connectMFrame } from '@norejs/mframe'
+import { MFrame, useMFrameState } from '@norejs/mframe/react'
+import { createPathnameController } from '@norejs/mframe/router'
 
 const params = new URLSearchParams(location.search)
 const root = createRoot(document.getElementById('root'))
 
 function Child({ client }) {
-  const snapshot = useMinisterState(client)
+  const snapshot = useMFrameState(client)
   const [overlay, show] = useState(false)
   const [reply, setReply] = useState('')
   useEffect(() => client.on('host.ping', value => client.emit('child.pong', value)), [client])
@@ -37,7 +37,7 @@ function Host() {
   child.searchParams.set('parent', window.location.origin)
 
   function frame(id) {
-    return <MinisterApp appId={id} title={id} url={child.href} height={180}
+    return <MFrame appId={id} title={id} url={child.href} height={180}
       path={id === 'Primary' ? location.pathname + location.search + location.hash : '/secondary'}
       onClient={id === 'Primary' ? setClient : undefined}
       onNavigate={id === 'Primary' && mode === 'primary' ? (path, { action, delta }) => {
@@ -68,7 +68,7 @@ function Host() {
 }
 
 if (params.has('parent')) {
-  const client = connectMinister({ hostOrigin: params.get('parent'), appVersion: 'risk-fixture' })
+  const client = connectMFrame({ hostOrigin: params.get('parent'), appVersion: 'risk-fixture' })
   root.render(<Child client={client} />)
 } else {
   if (params.has('child')) sessionStorage.setItem('minister-risk-child', params.get('child'))

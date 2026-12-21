@@ -8,7 +8,14 @@ import { attachMinisterHost } from './host-runtime.js'
 import { createNativeRoute } from './native-route.js'
 import { disposeEvent } from './wire.js'
 
-export { MinisterChildProvider, useMinisterActions, useMinisterSharedState } from './child-react.js'
+export {
+  MinisterChildProvider,
+  MinisterChildProvider as MFrameChildProvider,
+  useMinisterActions,
+  useMinisterActions as useMFrameActions,
+  useMinisterSharedState,
+  useMinisterSharedState as useMFrameSharedState,
+} from './child-react.js'
 
 const portalAccess = Symbol.for('minister:portal-access')
 
@@ -27,7 +34,7 @@ export function useMinisterNavigate() {
   return useCallback(intent => (navigation ?? getBrowserNavigation(window)).navigate(intent), [navigation])
 }
 
-export function MicroApp({ src, routing, connected, ...props }) {
+function ManagedFrame({ src, routing, connected, ...props }) {
   const host = useContext(MinisterHostContext)
   const routeMode = routing?.mode ?? 'native'
   const sharedState = host?.sharedState
@@ -35,7 +42,7 @@ export function MicroApp({ src, routing, connected, ...props }) {
     || props.height === 'auto' || props.portal || routing?.mode === 'controlled' ? 'connected' : 'plain'
   const route = routing && { ...routing, mode: routeMode, port: host?.navigation }
 
-  return createElement(MinisterFrame, {
+  return createElement(FrameInstance, {
     ...props, height: props.height ?? props.style?.height,
     managed: true, url: src, mode, routing: route, sharedState,
     key: JSON.stringify([src, routing?.base, routing?.fallback, routing && routeMode]),
@@ -225,7 +232,7 @@ function Frame({ url, mode, nativeRouting, routing, managed, portal, instanceId,
     if (!element) return
     const origin = new URL(frameUrl, window.location.href).origin
     if (!['http:', 'https:'].includes(new URL(origin).protocol)) {
-      throw new TypeError('Minister requires an HTTP(S) iframe URL')
+      throw new TypeError('MFrame requires an HTTP(S) iframe URL')
     }
     const stopNative = native?.observe(element, () => props.current.nativeRouting)
     let portals = mode === 'connected' && portal && origin === window.location.origin
@@ -288,11 +295,17 @@ function Frame({ url, mode, nativeRouting, routing, managed, portal, instanceId,
   })
 }
 
-export function MinisterApp(props) {
-  return createElement(MinisterFrame, props)
+export function MFrame(props) {
+  if (props.src !== undefined) {
+    if (props.url !== undefined) throw new TypeError('MFrame accepts either src or url')
+    return createElement(ManagedFrame, props)
+  }
+  return createElement(FrameInstance, props)
 }
 
-function MinisterFrame({ nativeRouting, mode = nativeRouting ? 'plain' : 'connected', appId, instanceId, portal = false,
+export { MFrame as MinisterApp, MFrame as MicroApp }
+
+function FrameInstance({ nativeRouting, mode = nativeRouting ? 'plain' : 'connected', appId, instanceId, portal = false,
   height = 235, minHeight = 235, maxHeight = 1500, onStatus, renderStatus, ...props }) {
   const generatedId = useId()
   const [attempt, setAttempt] = useState(0)
@@ -301,7 +314,7 @@ function MinisterFrame({ nativeRouting, mode = nativeRouting ? 'plain' : 'connec
   currentAttempt.current = attempt
   const identity = { appId, instanceId: instanceId ?? generatedId }
   if (nativeRouting && (props.path !== undefined || props.routeEpoch !== undefined || props.onNavigate !== undefined)) {
-    throw new TypeError('Use nativeRouting or controlled route props for a MinisterApp')
+    throw new TypeError('Use nativeRouting or controlled route props for MFrame')
   }
   const retry = () => {
     currentAttempt.current++
@@ -323,7 +336,7 @@ function MinisterFrame({ nativeRouting, mode = nativeRouting ? 'plain' : 'connec
       height, minHeight, maxHeight, statusChanged, pending: pending || routePhase === 'failed' }),
     renderStatus ? renderStatus({ ...identity, ...status }, retry)
       : failed ? createElement('div', { role: 'alert' },
-        status.code ?? status.route?.code ?? 'Minister could not connect',
+        status.code ?? status.route?.code ?? 'MFrame could not connect',
         createElement('button', { type: 'button', onClick: retry }, 'Retry'))
         : pending ? createElement('div', { role: 'status' }, 'Loading application') : null,
   )
@@ -331,4 +344,12 @@ function MinisterFrame({ nativeRouting, mode = nativeRouting ? 'plain' : 'connec
 
 export function useMinisterState(client) {
   return useSyncExternalStore(client.subscribe, client.getSnapshot, client.getSnapshot)
+}
+
+export {
+  MinisterProvider as MFrameProvider,
+  MinisterOutlet as MFrameOutlet,
+  MinisterWrap as MFrameWrap,
+  useMinisterNavigate as useMFrameNavigate,
+  useMinisterState as useMFrameState,
 }

@@ -4,4 +4,4 @@ Report potential vulnerabilities through GitHub's private vulnerability reportin
 
 Describe the affected package version, deployment topology, origins, and expected permissions. Test credentials and synthetic application data are sufficient for a report.
 
-The SDK's message boundary assumes an explicitly configured host and child origin. Same-origin Portal is for trusted applications and shares the host document. Host registration, session management, server-side business authorization, and browser embedding policies belong to the consuming deployment. See the [deployment guide](docs/deployment.md).
+The host derives the expected child origin from its configured entry URL. A connected cross-origin child supplies its trusted host origin. Same-origin Portal is for trusted applications and shares the host document. Host registration, session management, server-side business authorization, and browser embedding policies belong to the consuming deployment. [Deployment and embedding policies](docs/deployment.md)

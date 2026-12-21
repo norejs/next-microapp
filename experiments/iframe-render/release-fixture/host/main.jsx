@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { MinisterApp, MinisterProvider } from '@norejs/next-microapp/react'
+import { MFrame, MFrameProvider } from '@norejs/mframe/react'
 
 async function readRegistry() {
   const response = await fetch('/registry')
@@ -32,7 +32,7 @@ function Fixture() {
   useEffect(() => { void refreshRegistry() }, [])
 
   return (
-    <MinisterProvider>
+    <MFrameProvider>
       <p data-testid="host-build">fixed-host-build</p>
       <p data-testid="entry-version">{entry?.version}</p>
       {error && <p role="alert">{error}</p>}
@@ -44,7 +44,7 @@ function Fixture() {
       </button>
       {entry && instances.map(instance => (
         <section key={instance} aria-label={instance}>
-          <MinisterApp
+          <MFrame
             appId="fixture-catalog"
             instanceId={instance}
             mode="connected"
@@ -63,7 +63,7 @@ function Fixture() {
           />
         </section>
       ))}
-    </MinisterProvider>
+    </MFrameProvider>
   )
 }
 

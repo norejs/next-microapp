@@ -10,7 +10,7 @@ const execFile = promisify(exec)
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const dist = join(root, 'dist')
 await mkdir(dist, { recursive: true })
-const stage = await mkdtemp(join(dist, '.next-microapp-'))
+const stage = await mkdtemp(join(dist, '.mframe-'))
 try {
   const { stdout } = await execFile('npm', [
     'pack', '--json', '--ignore-scripts', '--pack-destination', stage, './packages/iframe-sdk',

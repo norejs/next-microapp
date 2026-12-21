@@ -1,5 +1,5 @@
-const react = "from '@norejs/next-microapp/react'"
-const router = "from '@norejs/next-microapp/router'"
+const react = "from '@norejs/mframe/react'"
+const router = "from '@norejs/mframe/router'"
 
 export const examples = [
   {
@@ -7,31 +7,31 @@ export const examples = [
     title: 'React Admin workspace',
     description: 'Edit the product catalog in a complete React Admin workspace.',
     hint: 'Open a product, change its status, choose shared metadata, and save. Try the notes drawer and delete confirmation. Demo data resets when the preview restarts.',
-    host: `import { MinisterApp, MinisterOutlet, MinisterProvider } ${react}
+    host: `import { MFrame, MFrameOutlet, MFrameProvider } ${react}
 
-<MinisterProvider>
-  <MinisterOutlet name="workspace" isolateInstances />
-  <MinisterApp url={entry} title="Workspace" portal
+<MFrameProvider>
+  <MFrameOutlet name="workspace" isolateInstances />
+  <MFrame url={entry} title="Workspace" portal
     path={path}
     routeEpoch={epoch}
     onNavigate={commitRoute}
     capabilities={{ 'metadata.pick': pickMetadata }}
   />
-</MinisterProvider>`,
-    child: `import { MinisterWrap } ${react}
+</MFrameProvider>`,
+    child: `import { MFrameWrap } ${react}
 
-<MinisterWrap outlet="workspace">
+<MFrameWrap outlet="workspace">
   {target => <CatalogApplication target={target} />}
-</MinisterWrap>`,
+</MFrameWrap>`,
   },
   {
     id: 'embed',
     title: 'Basic embed',
     description: 'Mount an existing page and let it keep its own routes.',
     hint: 'Open the inventory link inside the frame. Watch the child page change while the address above it stays put.',
-    host: `import { MicroApp } ${react}
+    host: `import { MFrame } ${react}
 
-<MicroApp
+<MFrame
   src="/frame/showcase/embed/"
   title="Inventory"
   height={260}
@@ -46,15 +46,15 @@ export function Inventory() {
     title: 'Route synchronization',
     description: 'Keep the host address and the catalog route in sync.',
     hint: 'Open a product, then use the host’s Catalog list button or browser Back. In controlled mode, compare the draft before and after the switch.',
-    host: `import { MicroApp, useMinisterNavigate } ${react}
+    host: `import { MFrame, useMFrameNavigate } ${react}
 
 function Catalog() {
-  const navigate = useMinisterNavigate()
+  const navigate = useMFrameNavigate()
   return <>
     <button onClick={() => navigate({
       action: 'push', path: '/showcase/routing/products',
     })}>Catalog list</button>
-    <MicroApp
+    <MFrame
       src="/frame/micro/native-plain"
       title="Catalog"
       routing={{ base: '/showcase/routing', fallback: '/products' }}
@@ -67,9 +67,9 @@ function Catalog() {
   <CatalogRoutes />
 </BrowserRouter>`,
     controlled: {
-      host: `import { MicroApp } ${react}
+      host: `import { MFrame } ${react}
 
-<MicroApp
+<MFrame
   src="/frame/micro/controlled"
   title="Catalog"
   routing={{
@@ -78,14 +78,14 @@ function Catalog() {
     mode: 'controlled',
   }}
 />`,
-      child: `import { MinisterChildProvider } ${react}
-import { MinisterChildRouter } ${router}
+      child: `import { MFrameChildProvider } ${react}
+import { MFrameChildRouter } ${router}
 
-<MinisterChildProvider>
-  <MinisterChildRouter documentBase="/frame/micro/controlled">
+<MFrameChildProvider>
+  <MFrameChildRouter documentBase="/frame/micro/controlled">
     <CatalogRoutes />
-  </MinisterChildRouter>
-</MinisterChildProvider>`,
+  </MFrameChildRouter>
+</MFrameChildProvider>`,
     },
   },
   {
@@ -94,49 +94,49 @@ import { MinisterChildRouter } ${router}
     description: 'Connect a native workspace and a controlled workspace to one host router.',
     hint: 'Switch between Catalog and Reports. Use the host filter button and browser Back to check the committed path and router state.',
     host: `import { BrowserRouter } from 'react-router'
-import { MicroApp } ${react}
-import { MinisterRouterProvider } ${router}
+import { MFrame } ${react}
+import { MFrameRouterProvider } ${router}
 
 <BrowserRouter basename="/showcase/router">
-  <MinisterRouterProvider>
-    <MicroApp src="/frame/micro/native-plain" title="Catalog"
+  <MFrameRouterProvider>
+    <MFrame src="/frame/micro/native-plain" title="Catalog"
       routing={{ base: '/showcase/router/catalog', fallback: '/products' }} />
-    <MicroApp src="/frame/micro/controlled" title="Reports"
+    <MFrame src="/frame/micro/controlled" title="Reports"
       routing={{ base: '/showcase/router/reports', mode: 'controlled', fallback: '/products' }} />
-  </MinisterRouterProvider>
+  </MFrameRouterProvider>
 </BrowserRouter>`,
-    child: `import { MinisterChildProvider } ${react}
-import { MinisterChildRouter } ${router}
+    child: `import { MFrameChildProvider } ${react}
+import { MFrameChildRouter } ${router}
 
 // The controlled Reports entry.
-<MinisterChildProvider>
-  <MinisterChildRouter documentBase="/frame/micro/controlled">
+<MFrameChildProvider>
+  <MFrameChildRouter documentBase="/frame/micro/controlled">
     <Reports />
-  </MinisterChildRouter>
-</MinisterChildProvider>`,
+  </MFrameChildRouter>
+</MFrameChildProvider>`,
   },
   {
     id: 'bridge',
     title: 'State and messages',
     description: 'Share live context, receive events, and expose host capabilities.',
     hint: 'Change theme or language in the host, then save an item or request the host workspace name.',
-    host: `import { MicroApp, MinisterProvider } ${react}
+    host: `import { MFrame, MFrameProvider } ${react}
 
-<MinisterProvider sharedState={{ locale, theme }}>
-  <MicroApp
+<MFrameProvider sharedState={{ locale, theme }}>
+  <MFrame
     src="/frame/showcase/bridge"
     title="Inventory"
     events={{ saved: payload => setLastEvent(payload) }}
     capabilities={{ 'workspace.name': () => 'Inventory operations' }}
   />
-</MinisterProvider>`,
+</MFrameProvider>`,
     child: `import {
-  MinisterChildProvider, useMinisterActions, useMinisterSharedState,
+  MFrameChildProvider, useMFrameActions, useMFrameSharedState,
 } ${react}
 
 function Inventory() {
-  const { locale, theme } = useMinisterSharedState()
-  const { emit, invoke } = useMinisterActions()
+  const { locale, theme } = useMFrameSharedState()
+  const { emit, invoke } = useMFrameActions()
   return <>
     <p>{String(locale)} · {String(theme)}</p>
     <button onClick={() => emit('saved', { id: 'SKU-002' })}>
@@ -148,16 +148,16 @@ function Inventory() {
   </>
 }
 
-<MinisterChildProvider><Inventory /></MinisterChildProvider>`,
+<MFrameChildProvider><Inventory /></MFrameChildProvider>`,
   },
   {
     id: 'height',
     title: 'Automatic height',
     description: 'Resize the iframe to fit changing child content.',
     hint: 'Add and remove inventory rows. The host reports the measured iframe height and caps it at 420 px.',
-    host: `import { MicroApp } ${react}
+    host: `import { MFrame } ${react}
 
-<MicroApp
+<MFrame
   src="/frame/showcase/height"
   title="Inventory rows"
   height="auto"
@@ -166,13 +166,13 @@ function Inventory() {
   onHeight={height => setHeight(height)}
 />`,
     child: `import { useRef } from 'react'
-import { MinisterChildProvider } ${react}
+import { MFrameChildProvider } ${react}
 
 function InventoryEntry() {
   const root = useRef(null)
-  return <MinisterChildProvider contentRef={root}>
+  return <MFrameChildProvider contentRef={root}>
     <main ref={root}><InventoryRows /></main>
-  </MinisterChildProvider>
+  </MFrameChildProvider>
 }`,
   },
   {
@@ -180,42 +180,42 @@ function InventoryEntry() {
     title: 'Overlay modes',
     description: 'Compare an iframe dialog with a host-wide dialog and drawer.',
     hint: 'Open the same approval form in each mode and compare the backdrop. Use the reason selector, then press Escape to return focus to the opening button.',
-    host: `import { MicroApp, MinisterOutlet, MinisterProvider } ${react}
+    host: `import { MFrame, MFrameOutlet, MFrameProvider } ${react}
 
-<MinisterProvider>
-  <MicroApp src="/frame/showcase/overlay" title="Approval" portal />
-  <MinisterOutlet name="overlay" isolateInstances />
-</MinisterProvider>`,
+<MFrameProvider>
+  <MFrame src="/frame/showcase/overlay" title="Approval" portal />
+  <MFrameOutlet name="overlay" isolateInstances />
+</MFrameProvider>`,
     child: `import {
-  MinisterChildProvider, MinisterWrap,
+  MFrameChildProvider, MFrameWrap,
 } ${react}
 
-<MinisterChildProvider>
+<MFrameChildProvider>
   {mode === 'frame' && <ApprovalDialog />}
-  {(mode === 'host' || mode === 'drawer') && <MinisterWrap outlet="overlay">
+  {(mode === 'host' || mode === 'drawer') && <MFrameWrap outlet="overlay">
     <ApprovalDialog side={mode === 'drawer' ? 'right' : undefined} />
-  </MinisterWrap>}
-</MinisterChildProvider>`,
+  </MFrameWrap>}
+</MFrameChildProvider>`,
   },
   {
     id: 'retry',
     title: 'Failure and retry',
     description: 'Recover from a missing child handshake inside the workspace.',
     hint: 'Wait for the simulated connection timeout. Restore the child and retry without refreshing the host.',
-    host: `import { MicroApp } ${react}
+    host: `import { MFrame } ${react}
 
-<MicroApp src="/frame/showcase/retry" title="Retry demo"
+<MFrame src="/frame/showcase/retry" title="Retry demo"
   connected timeout={1200}
   renderStatus={(status, retry) => (
     status.phase === 'failed' &&
       <button onClick={retry}>Retry connection</button>
   )}
 />`,
-    child: `import { MinisterChildProvider } ${react}
+    child: `import { MFrameChildProvider } ${react}
 
-<MinisterChildProvider>
+<MFrameChildProvider>
   <p>Connection restored</p>
-</MinisterChildProvider>`,
+</MFrameChildProvider>`,
   },
 ]
 

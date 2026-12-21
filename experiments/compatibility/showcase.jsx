@@ -1,7 +1,8 @@
 import React, { lazy, Suspense, useId, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowUpRight, Braces, Copy, Gauge, Layers3, MessageSquare, PanelTop, Route, RotateCcw, ShoppingBag, Workflow, X } from 'lucide-react'
-import { MicroApp, MinisterOutlet, MinisterProvider, useMinisterNavigate } from '@norejs/next-microapp/react'
+import { MFrame, MFrameOutlet, MFrameProvider, useMFrameNavigate } from '@norejs/mframe/react'
+import mframeLogo from '../../docs/brand/mframe.svg'
 import { defaultExample, examples } from './showcase-examples.js'
 import { controlledBase, routingBase, showcaseBase } from './showcase-paths.mjs'
 import { Alert, AlertDescription } from './ui/alert'
@@ -14,7 +15,7 @@ const CatalogWorkspace = lazy(async () => ({
   default: (await import('./catalog-workspace.jsx')).CatalogWorkspace,
 }))
 const RouterWorkspace = lazy(async () => ({
-  default: (await import('./micro-app.jsx')).RouterWorkspace,
+  default: (await import('./mframe.jsx')).RouterWorkspace,
 }))
 const routeEntry = {
   native: '/frame/micro/native-plain',
@@ -77,12 +78,11 @@ function CodePanel({ example, snippets }) {
         </Tabs>
         <div className="mf-code-footer">
           <span role="status">{copyMessage}</span>
-          <a href="https://github.com/norejs/next-microapp" target="_blank" rel="noreferrer">View repository <ArrowUpRight /></a>
+          <a href="https://github.com/norejs/mframe" target="_blank" rel="noreferrer">View repository <ArrowUpRight /></a>
         </div>
         <details className="mf-code-more">
           <summary>Package and version</summary>
-          <p>Install the beta to use these SDK examples.</p>
-          <code>npm install @norejs/next-microapp@0.1.0-beta.3</code>
+          <code>npm install @norejs/mframe@0.1.0-beta.4</code>
         </details>
       </Dialog.Content>
     </Dialog.Portal>
@@ -90,7 +90,7 @@ function CodePanel({ example, snippets }) {
 }
 
 function RoutingExample({ mode }) {
-  const navigate = useMinisterNavigate()
+  const navigate = useMFrameNavigate()
   const base = mode === 'controlled' ? controlledBase : routingBase
   const [route, setRoute] = useState(location.pathname + location.search + location.hash)
   const go = path => navigate({ action: 'push', path: base + path })
@@ -102,7 +102,7 @@ function RoutingExample({ mode }) {
       <Button type="button" variant="outline" size="sm" onClick={() => navigate({ action: 'go', delta: -1 })}>Back</Button>
     </div>
     <output className="mf-path" aria-label="Host address">{route}</output>
-    <MicroApp key={mode} src={routeEntry[mode]} title="Catalog" height={mode === 'native' ? 295 : 355}
+    <MFrame key={mode} src={routeEntry[mode]} title="Catalog" height={mode === 'native' ? 295 : 355}
       routing={{ base, fallback: '/products', mode }}
       onStatus={status => {
         if (status.phase !== 'disposed') setRoute(location.pathname + location.search + location.hash)
@@ -124,11 +124,11 @@ function BridgeExample() {
         <NativeSelectOption value="en">English</NativeSelectOption><NativeSelectOption value="zh-CN">简体中文</NativeSelectOption>
       </NativeSelect></label>
     </div>
-    <MinisterProvider sharedState={{ locale, theme }}>
-      <MicroApp src="/frame/showcase/bridge" title="Inventory" height={262}
+    <MFrameProvider sharedState={{ locale, theme }}>
+      <MFrame src="/frame/showcase/bridge" title="Inventory" height={262}
         events={{ saved: payload => setLastEvent(payload) }}
         capabilities={{ 'workspace.name': () => 'Inventory operations' }} />
-    </MinisterProvider>
+    </MFrameProvider>
     <div className="mf-result">
       <span>Last host event</span>
       <output aria-label="Last host event">{lastEvent ? JSON.stringify({ event: 'saved', ...lastEvent }) : 'Waiting for an event'}</output>
@@ -143,22 +143,22 @@ function HeightExample() {
       <span>Iframe height</span>
       <output aria-label="Iframe height">{height} px</output>
     </div>
-    <MicroApp src="/frame/showcase/height" title="Inventory rows"
+    <MFrame src="/frame/showcase/height" title="Inventory rows"
       height="auto" minHeight={170} maxHeight={420} onHeight={setHeight} />
   </>
 }
 
 function OverlayExample() {
   const [decision, setDecision] = useState('Waiting for approval')
-  return <MinisterProvider>
-    <MicroApp src="/frame/showcase/overlay" title="Approval" height={380}
+  return <MFrameProvider>
+    <MFrame src="/frame/showcase/overlay" title="Approval" height={380}
       portal events={{ approved: value => setDecision(String(value)) }} />
     <div className="mf-result">
       <span>Child response</span>
       <output aria-label="Child response">{decision}</output>
     </div>
-    <MinisterOutlet name="overlay" isolateInstances />
-  </MinisterProvider>
+    <MFrameOutlet name="overlay" isolateInstances />
+  </MFrameProvider>
 }
 
 function RetryExample() {
@@ -167,7 +167,7 @@ function RetryExample() {
   const key = 'minister-showcase:' + instance + ':' + attempt
   const src = '/frame/showcase/retry?' + new URLSearchParams({ key })
   return <>
-    <MicroApp key={key} src={src} title="Retry demo" connected timeout={1500} height={170}
+    <MFrame key={key} src={src} title="Retry demo" connected timeout={1500} height={170}
       renderStatus={(status, retry) => status.phase === 'failed'
         ? <Alert variant="destructive" className="mf-retry-alert">
           <AlertDescription>Connection timed out</AlertDescription>
@@ -198,7 +198,7 @@ function LiveExample({ example, routeMode }) {
     case 'retry': return <RetryExample />
     case 'catalog': return <CatalogWorkspace />
     case 'router': return <RouterWorkspace />
-    default: return <MicroApp src="/frame/showcase/embed/" title="Inventory" height={260} />
+    default: return <MFrame src="/frame/showcase/embed/" title="Inventory" height={260} />
   }
 }
 
@@ -207,7 +207,7 @@ export function Showcase() {
   const routeMode = section === 'controlled' ? 'controlled' : 'native'
   const example = examples.find(item => item.id === (section === 'controlled' ? 'routing' : section)) ?? defaultExample
   const snippets = example.controlled && routeMode === 'controlled' ? example.controlled : example
-  document.title = 'Minister Frame · ' + example.title
+  document.title = 'MFrame · ' + example.title
 
   function setRouteMode(mode) {
     if (routeMode === mode) return
@@ -218,11 +218,11 @@ export function Showcase() {
 
   return <div className="mf-site">
     <header className="mf-top">
-      <a className="mf-brand" href={showcaseBase}><span><Layers3 aria-hidden="true" /></span>Minister Frame</a>
+      <a className="mf-brand" href={showcaseBase}><img src={mframeLogo} width="32" height="32" alt="" />MFrame</a>
       <nav aria-label="Project links">
         <CodePanel key={example.id + routeMode} example={example} snippets={snippets} />
         <Button asChild variant="outline" size="sm">
-          <a href="https://github.com/norejs/next-microapp" target="_blank" rel="noreferrer" aria-label="GitHub">
+          <a href="https://github.com/norejs/mframe" target="_blank" rel="noreferrer" aria-label="GitHub">
             <span className="mf-repository-label">GitHub</span><ArrowUpRight aria-hidden="true" />
           </a>
         </Button>

@@ -74,7 +74,7 @@ export function MinisterChildProvider({ hostOrigin, appVersion, urls, contentRef
 
 function useChildStore() {
   const store = useContext(ChildContext)
-  if (!store) throw new TypeError('Minister child hooks require a MinisterChildProvider')
+  if (!store) throw new TypeError('MFrame child hooks require an MFrameChildProvider')
   return store
 }
 

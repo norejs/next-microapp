@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router'
-import { connectMinister } from '@norejs/next-microapp'
-import { MinisterWrap, useMinisterState } from '@norejs/next-microapp/react'
-import { MinisterRouter } from '@norejs/next-microapp/router'
+import { connectMFrame } from '@norejs/mframe'
+import { MFrameWrap, useMFrameState } from '@norejs/mframe/react'
+import { MFrameRouter } from '@norejs/mframe/router'
 import { Picker, pickerCSS } from './picker.jsx'
 import { detailPath, hostPath, listPath, readRoute } from './routes.js'
 
@@ -17,7 +17,7 @@ function Child() {
   const [client, setClient] = useState(null)
 
   useEffect(() => {
-    const minister = connectMinister({
+    const minister = connectMFrame({
       hostOrigin,
       onRoute(path, metadata) {
         setRoute({ path, ...metadata })
@@ -30,10 +30,10 @@ function Child() {
 
   if (!client) return null
 
-  return <MinisterRouter client={client} route={route} documentBase={'/frame/' + initial.mode}
+  return <MFrameRouter client={client} route={route} documentBase={'/frame/' + initial.mode}
     permalink={path => hostOrigin + hostPath({ mode: initial.mode, path })}>
     <Workspace client={client} />
-  </MinisterRouter>
+  </MFrameRouter>
 }
 
 function Workspace({ client }) {
@@ -45,7 +45,7 @@ function Workspace({ client }) {
   const navigate = useNavigate()
   const location = useLocation()
   const path = location.pathname + location.search + location.hash
-  const shared = useMinisterState(client)
+  const shared = useMFrameState(client)
 
   useEffect(() => client.on('demo.pong', setReply), [client])
   useEffect(() => {
@@ -95,9 +95,9 @@ function Workspace({ client }) {
     {expanded && <div>{Array.from({ length: 12 }, (_, index) =>
       <p className="record" key={index}>元数据记录 {index + 1}</p>)}</div>}
     {open && (portalMode
-      ? <MinisterWrap outlet="overlay">
+      ? <MFrameWrap outlet="overlay">
         {container => <Picker onResult={complete} container={container} initialValue={value} />}
-      </MinisterWrap>
+      </MFrameWrap>
       : <Picker container={app} onResult={complete} initialValue={value} />)}
   </>
 }

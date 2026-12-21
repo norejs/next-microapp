@@ -17,4 +17,4 @@ const server = await preview({
   build: { outDir },
   preview: { host: '127.0.0.1', port, strictPort: true },
 })
-console.log('Minister Frame showcase: ' + server.resolvedUrls.local[0] + 'showcase')
+console.log('MFrame showcase: ' + server.resolvedUrls.local[0] + 'showcase')

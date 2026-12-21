@@ -4,7 +4,7 @@ import { duration } from './wire.js'
 export function createHostRouting(frame, entry, routing, hooks) {
   const browser = frame.ownerDocument.defaultView
   const { mode, port } = routing
-  if (mode !== 'native' && mode !== 'controlled') throw new TypeError('Invalid MicroApp routing mode')
+  if (mode !== 'native' && mode !== 'controlled') throw new TypeError('Invalid MFrame routing mode')
   if (mode === 'native' && entry.origin !== browser.location.origin) {
     throw new TypeError('Native routing requires a same-origin iframe URL')
   }

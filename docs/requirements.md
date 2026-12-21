@@ -1,8 +1,8 @@
-# Minister Frame requirements
+# MFrame requirements
 
 [简体中文](requirements.zh-CN.md)
 
-Minister Frame embeds independently deployed Web apps in a host-owned workspace. The child maintains its build, data and routing. The host controls entry authorization, navigation and capabilities. The SDK handles message validation, request correlation, height measurement and per-instance cleanup.
+MFrame embeds independently deployed Web apps in a host-owned workspace. The child maintains its build, data and routing. The host controls entry authorization, navigation and capabilities. The SDK handles message validation, request correlation, height measurement and per-instance cleanup.
 
 | Requirement | Acceptance |
 | --- | --- |

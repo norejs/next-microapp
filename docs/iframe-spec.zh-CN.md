@@ -1,10 +1,10 @@
-# Minister Frame 技术规范
+# MFrame 技术规范
 
 [English](iframe-spec.md)
 
 本文落实 [R01–R12](requirements.zh-CN.md) 和 [Wujie](https://github.com/Tencent/wujie)。实现以独立 npm 包及 React 适配为入口。文中的验收条件是交付门槛，支持矩阵以实际结果为准。
 
-[宿主 SDK 规范](host-sdk-spec.zh-CN.md)描述 `MicroApp` 宿主组件和双向路由契约。
+[宿主 SDK 规范](host-sdk-spec.zh-CN.md)描述 `MFrame` 宿主组件和双向路由契约。
 
 ## 1. 接入与职责
 
@@ -12,19 +12,19 @@
 - `nativeRouting` 和 Portal 限于可信同源应用，由宿主显式开启。跨源应用使用原 URL 在可见 iframe 中运行。需要跨源协作时，通过 `connected` 模式发送消息，宿主按实例显式授权能力。Minister 以浏览器公开入口的 origin 判断同源。
 - `plain` 模式允许无 SDK 的 URL 挂载。可观测状态为 `loading`、`loaded`、`disposed`，其中 `loaded` 只表示观察到浏览器的 iframe load。浏览器的跨源 load 无法证明 HTTP 状态、嵌入策略或业务启动成功。
 - `connected` 模式提供 `loading`、`connecting`、`ready`、`failed`、`disposed`。缺省模式按兼容当前 SDK 保持 `connected`。宿主提供状态通知、加载及错误视图和重试入口，宿主导航继续工作。错误码至少区分启动超时与协议不兼容；重试创建新 iframe，清理旧连接并用当前声明的 URL 和路由。
-- 子应用的浏览器端客户端可独立于 React 使用。React 层提供 `MinisterApp`、`MinisterOutlet`、`MinisterWrap` 与外部状态订阅。子应用可独立打开，使用本地导航和本地业务能力；嵌入连接功能由应用入口一次接入。
+- 子应用的浏览器端客户端可独立于 React 使用。React 层提供 `MFrame`、`MFrameOutlet`、`MFrameWrap` 与外部状态订阅。子应用可独立打开，使用本地导航和本地业务能力；嵌入连接功能由应用入口一次接入。
 - 已挂载 iframe 在受控路径变化时保持文档。入口配置改变表示下次重试或重新挂载使用新入口；宿主显式改变实例 key 可立即重载。跟随路由渲染时，宿主可持续提供当前路由对应的启动 URL，SDK 不因此重建当前文档。
 
 ### 公共入口
 
 | 入口 | 契约 |
 | --- | --- |
-| `<MinisterApp mode="plain" url={url} />` | 仅 iframe 挂载，`loaded` 只代表浏览器 load |
-| `<MinisterApp url={baseUrl} nativeRouting={{ base, fallback }} />` | 同源 iframe 原生路由，宿主在首次加载时映射深链，在子应用导航后替换顶层 URL |
-| `<MinisterApp mode="connected" url={url} path={path} onNavigate={commit} />` | `onStatus` 接收实例状态，`renderStatus(status, retry)` 可定制提示；ready 代表 SDK 可交互，业务就绪可另发事件 |
-| `connectMinister(options)` | `navigate`、`emit`、`on`、`invoke`、`observeHeight` 及 `getSnapshot/subscribe`；尚未连接时的调用失败使用明确错误码 |
-| `MinisterApp.events` 与宿主客户端回调 | 声明宿主接收事件。事件处理器可回发；宿主获得实例发送函数后可主动发送，关闭后的句柄停用 |
-| `MinisterOutlet` / `MinisterWrap` | Outlet 声明宿主渲染和样式入口。Wrap 可提供 fallback，缺目标时返回该 fallback，缺省可通过稳定错误替代 |
+| `<MFrame mode="plain" url={url} />` | 仅 iframe 挂载，`loaded` 只代表浏览器 load |
+| `<MFrame url={baseUrl} nativeRouting={{ base, fallback }} />` | 同源 iframe 原生路由，宿主在首次加载时映射深链，在子应用导航后替换顶层 URL |
+| `<MFrame mode="connected" url={url} path={path} onNavigate={commit} />` | `onStatus` 接收实例状态，`renderStatus(status, retry)` 可定制提示；ready 代表 SDK 可交互，业务就绪可另发事件 |
+| `connectMFrame(options)` | `navigate`、`emit`、`on`、`invoke`、`observeHeight` 及 `getSnapshot/subscribe`；尚未连接时的调用失败使用明确错误码 |
+| `MFrame.events` 与宿主客户端回调 | 声明宿主接收事件。事件处理器可回发；宿主获得实例发送函数后可主动发送，关闭后的句柄停用 |
+| `MFrameOutlet` / `MFrameWrap` | Outlet 声明宿主渲染和样式入口。Wrap 可提供 fallback，缺目标时返回该 fallback，缺省可通过稳定错误替代 |
 
 ## 2. 生命周期、协议和来源
 

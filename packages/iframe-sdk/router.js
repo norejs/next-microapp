@@ -198,3 +198,9 @@ export function MinisterChildRouter({ documentBase = '', permalink, fallback = n
     client, documentBase, permalink, route: { path: route ?? '/', action: routeAction, revision: routeRevision },
   }, children)
 }
+
+export {
+  MinisterRouterProvider as MFrameRouterProvider,
+  MinisterRouter as MFrameRouter,
+  MinisterChildRouter as MFrameChildRouter,
+}

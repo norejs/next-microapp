@@ -4,8 +4,8 @@ import {
   Paper, Stack, ThemeProvider, Typography, createTheme,
 } from '@mui/material'
 import { FolderOpen, Moon, Sun } from 'lucide-react'
-import { MinisterApp, MinisterOutlet, MinisterProvider } from '@norejs/next-microapp/react'
-import { createPathnameController } from '@norejs/next-microapp/router'
+import { MFrame, MFrameOutlet, MFrameProvider } from '@norejs/mframe/react'
+import { createPathnameController } from '@norejs/mframe/router'
 import { catalogBase, catalogOverview, catalogTasks, catalogExternal } from './showcase-paths.mjs'
 
 const pages = [
@@ -76,7 +76,7 @@ export function CatalogWorkspace() {
       <ListItemText primary={page.label} slotProps={{ primary: { variant: 'body2' } }} />
     </ListItemButton>)}
   </List>
-  return <MinisterProvider>
+  return <MFrameProvider>
     <ThemeProvider theme={theme}>
       <Box data-catalog-workspace sx={{ bgcolor: 'background.default', color: 'text.primary' }}>
         <Stack direction="row" spacing={1} sx={{
@@ -131,11 +131,11 @@ export function CatalogWorkspace() {
               sx={{ overflow: 'hidden', borderRadius: choice === 'catalog' ? 0 : undefined }}>
               {choice === 'catalog'
                 ? <>
-                  {renderCatalogInHost && <MinisterOutlet name="workspace" isolateInstances />}
+                  {renderCatalogInHost && <MFrameOutlet name="workspace" isolateInstances />}
                   <Box sx={renderCatalogInHost ? { '& iframe': {
                     position: 'absolute', width: '1px', height: '1px !important', visibility: 'hidden', pointerEvents: 'none',
                   } } : undefined}>
-                    <MinisterApp key="catalog" appId="catalog" title="Workspace" url={childUrl.href}
+                    <MFrame key="catalog" appId="catalog" title="Workspace" url={childUrl.href}
                       height={renderCatalogInHost ? 1 : 'auto'} minHeight={480} maxHeight={1000}
                       path={path} routeEpoch={view.epoch} onNavigate={catalogRoute.onNavigate}
                       sharedState={{ theme: mode }} portal capabilities={{ 'metadata.pick': pickMetadata }}
@@ -144,12 +144,12 @@ export function CatalogWorkspace() {
                   </Box>
                 </>
                 : choice === 'tasks'
-                  ? <MinisterApp key="tasks" appId="tasks" title="Workspace" url={tasksUrl.href} height="auto" minHeight={180} maxHeight={1800} />
-                  : <MinisterApp key="todo" appId="todo" mode="plain" title="Workspace" url="https://todomvc.com/examples/react/dist/" height={760} />}
+                  ? <MFrame key="tasks" appId="tasks" title="Workspace" url={tasksUrl.href} height="auto" minHeight={180} maxHeight={1800} />
+                  : <MFrame key="todo" appId="todo" mode="plain" title="Workspace" url="https://todomvc.com/examples/react/dist/" height={760} />}
             </Paper>
           )}
         </Box>
       </Box>
     </ThemeProvider>
-  </MinisterProvider>
+  </MFrameProvider>
 }

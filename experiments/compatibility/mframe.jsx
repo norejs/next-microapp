@@ -5,9 +5,9 @@ import {
 } from '@mui/material'
 import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router'
 import {
-  MicroApp, MinisterChildProvider, MinisterProvider, useMinisterActions, useMinisterNavigate, useMinisterSharedState,
-} from '@norejs/next-microapp/react'
-import { MinisterChildRouter, MinisterRouterProvider } from '@norejs/next-microapp/router'
+  MFrame, MFrameChildProvider, MFrameProvider, useMFrameActions, useMFrameNavigate, useMFrameSharedState,
+} from '@norejs/mframe/react'
+import { MFrameChildRouter, MFrameRouterProvider } from '@norejs/mframe/router'
 import { routerBase, runtimeCheckBase } from './showcase-paths.mjs'
 
 const themes = Object.fromEntries(['light', 'dark'].map(mode => [mode, createTheme({
@@ -45,7 +45,7 @@ function WorkspaceTheme({ mode = 'light', children }) {
 }
 
 function Host({ mode }) {
-  const navigate = useMinisterNavigate()
+  const navigate = useMFrameNavigate()
   const [theme, setTheme] = useState('light')
   const [active, setActive] = useState(true)
   const [open, setOpen] = useState(true)
@@ -67,9 +67,9 @@ function Host({ mode }) {
   if (mode === 'shared-state') {
     return <WorkspaceTheme>
       <Button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>Change theme</Button>
-      <MinisterProvider sharedState={theme === 'light' ? { locale: 'en', theme } : {}}>
-        <MicroApp src="/frame/micro/native/products" title="Catalog" height={350} />
-      </MinisterProvider>
+      <MFrameProvider sharedState={theme === 'light' ? { locale: 'en', theme } : {}}>
+        <MFrame src="/frame/micro/native/products" title="Catalog" height={350} />
+      </MFrameProvider>
     </WorkspaceTheme>
   }
 
@@ -78,7 +78,7 @@ function Host({ mode }) {
       <Box sx={{ p: 3 }}>
         <Button variant="outlined" onClick={() => go('/products')}>Catalog list</Button>
         <Paper variant="outlined" sx={{ mt: 2, overflow: 'hidden' }}>
-          <MicroApp src="/frame/micro/native-plain" title="Catalog" height={360} style={frameStyle}
+          <MFrame src="/frame/micro/native-plain" title="Catalog" height={360} style={frameStyle}
             routing={{ base, fallback: '/products' }} />
         </Paper>
       </Box>
@@ -95,7 +95,7 @@ function Host({ mode }) {
           display: 'grid', placeItems: 'center', width: 36, height: 36, borderRadius: 1,
           bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 800,
         }}>M</Box>
-        <Typography variant="h6" sx={{ fontWeight: 750, flex: 1 }}>Minister Frame</Typography>
+        <Typography variant="h6" sx={{ fontWeight: 750, flex: 1 }}>MFrame</Typography>
         <Button variant="outlined" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>Change theme</Button>
       </Box>
       <Box sx={{
@@ -136,7 +136,7 @@ function Host({ mode }) {
                 aria-current={mode === 'controlled' ? 'page' : undefined}>Controlled routing</Button>
             </Stack>
           </Stack>
-          <MinisterProvider sharedState={{ locale: 'en', theme }}>
+          <MFrameProvider sharedState={{ locale: 'en', theme }}>
             <Paper variant="outlined" sx={{ gridColumn: '1 / -1', overflow: 'hidden' }}>
               <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1.25} sx={{
                 px: 2, py: 1.25, borderBottom: 1, borderColor: 'divider', alignItems: 'center',
@@ -151,7 +151,7 @@ function Host({ mode }) {
                 </Typography>
               </Stack>
               <Box sx={{ '& > [role="alert"], & > [role="status"]': { p: 2 } }}>
-                {open && <MicroApp src={'/frame/micro/' + mode} title="Catalog" active={active}
+                {open && <MFrame src={'/frame/micro/' + mode} title="Catalog" active={active}
                   height={350} style={frameStyle} routing={{ base, mode, fallback: '/products' }} timeout={1200}
                   events={{ saved: () => setSaved(count => count + 1) }} capabilities={capabilities} />}
                 {!open && <Typography color="text.secondary" sx={{ p: 3 }}>Open the catalog from the navigation.</Typography>}
@@ -161,17 +161,17 @@ function Host({ mode }) {
               <Typography component="h2" variant="subtitle2" sx={{ px: 2, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
                 Automatic height
               </Typography>
-              <MinisterProvider sharedState={{ locale: 'en-GB' }}>
-                <MicroApp src={otherOrigin + '/frame/micro/secondary?host=' + encodeURIComponent(location.origin)}
+              <MFrameProvider sharedState={{ locale: 'en-GB' }}>
+                <MFrame src={otherOrigin + '/frame/micro/secondary?host=' + encodeURIComponent(location.origin)}
                   title="Secondary" style={frameStyle} height="auto" minHeight={100} />
-              </MinisterProvider>
+              </MFrameProvider>
             </Paper>
-          </MinisterProvider>
+          </MFrameProvider>
           <Paper variant="outlined" sx={{ overflow: 'hidden', alignSelf: 'start' }}>
             <Typography component="h2" variant="subtitle2" sx={{ px: 2, py: 1.25, borderBottom: 1, borderColor: 'divider' }}>
               URL-only embed
             </Typography>
-            <MicroApp src={otherOrigin + '/frame/micro/plain'} title="Plain" height={100} style={frameStyle} />
+            <MFrame src={otherOrigin + '/frame/micro/plain'} title="Plain" height={100} style={frameStyle} />
           </Paper>
         </Box>
       </Box>
@@ -215,8 +215,8 @@ function CatalogRoutes() {
 }
 
 function HostAwareContent({ mode, contentRef }) {
-  const state = useMinisterSharedState()
-  const { emit, invoke } = useMinisterActions()
+  const state = useMFrameSharedState()
+  const { emit, invoke } = useMFrameActions()
   const [request, setRequest] = useState('')
   const [expanded, setExpanded] = useState(false)
   const documentBase = '/frame/micro/' + mode
@@ -231,7 +231,7 @@ function HostAwareContent({ mode, contentRef }) {
         {expanded && <Paper variant="outlined" sx={{ height: 300, p: 2 }}>Extra content</Paper>}
       </> : <>
         {mode === 'controlled'
-          ? <MinisterChildRouter documentBase={documentBase}><CatalogRoutes /></MinisterChildRouter>
+          ? <MFrameChildRouter documentBase={documentBase}><CatalogRoutes /></MFrameChildRouter>
           : <BrowserRouter basename={documentBase}><CatalogRoutes /></BrowserRouter>}
         <Paper variant="outlined" sx={{ p: 2, mb: 1.5 }}>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
@@ -269,15 +269,15 @@ function Child({ mode }) {
     </WorkspaceTheme>
   }
   const hostOrigin = new URLSearchParams(location.search).get('host') ?? undefined
-  return <MinisterChildProvider hostOrigin={hostOrigin} contentRef={contentRef}>
+  return <MFrameChildProvider hostOrigin={hostOrigin} contentRef={contentRef}>
     <HostAwareContent mode={mode} contentRef={contentRef} />
-  </MinisterChildProvider>
+  </MFrameChildProvider>
 }
 
 function RouterHost() {
   const location = useLocation()
   const navigate = useNavigate()
-  return <MinisterRouterProvider>
+  return <MFrameRouterProvider>
     <nav aria-label="Host router">
       <Link to="/catalog/products" state={{ menu: 'catalog' }}>Catalog list</Link>{' '}
       <Link to="/reports/products/2?tag=one&tag=two#stock" state={{ menu: 'reports' }}>Reports detail</Link>{' '}
@@ -287,20 +287,20 @@ function RouterHost() {
     </nav>
     <output aria-label="Host router location">{location.pathname + location.search + location.hash}</output>
     <output aria-label="Host router state">{location.state?.menu ?? 'none'}</output>
-    <MicroApp src="/frame/micro/native-plain" title="Router catalog" height={300}
+    <MFrame src="/frame/micro/native-plain" title="Router catalog" height={300}
       routing={{ base: routerBase + '/catalog', fallback: '/products' }} />
-    <MinisterProvider sharedState={{ locale: 'en-GB' }}>
-      <MicroApp src="/frame/micro/controlled" title="Router reports" height={350}
+    <MFrameProvider sharedState={{ locale: 'en-GB' }}>
+      <MFrame src="/frame/micro/controlled" title="Router reports" height={350}
         routing={{ base: routerBase + '/reports', mode: 'controlled', fallback: '/products' }} />
-    </MinisterProvider>
-  </MinisterRouterProvider>
+    </MFrameProvider>
+  </MFrameRouterProvider>
 }
 
 export function RouterWorkspace() {
   return <BrowserRouter basename={routerBase}><RouterHost /></BrowserRouter>
 }
 
-export function MicroAppFixture() {
+export function MFrameFixture() {
   const [first, second, third] = location.pathname.split('/').slice(1)
   return first === 'frame' ? <Child mode={third} /> : <Host mode={location.pathname.slice(runtimeCheckBase.length + 1).split('/')[0]} />
 }

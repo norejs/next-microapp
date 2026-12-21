@@ -35,7 +35,7 @@ function configureUrls(child, hostOrigin, { hostBase, assetBase, apiBase } = {})
   })
 }
 
-export function connectMinister({ hostOrigin, appVersion, urls: urlOptions, onRoute, onDispose } = {}) {
+export function connectMFrame({ hostOrigin, appVersion, urls: urlOptions, onRoute, onDispose } = {}) {
   const child = window
   const parent = child.parent
   const embedded = parent !== child
@@ -338,3 +338,5 @@ export function connectMinister({ hostOrigin, appVersion, urls: urlOptions, onRo
     dispose,
   }
 }
+
+export { connectMFrame as connectMinister }
