@@ -27,6 +27,7 @@ export interface MinisterSnapshot {
   readonly route: string | null
   readonly routeEpoch: number
   readonly routeRevision: number
+  readonly routeAction?: MinisterRouteUpdate['action']
 }
 
 export interface MinisterRouteUpdate {

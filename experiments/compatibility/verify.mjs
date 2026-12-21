@@ -2,17 +2,25 @@ import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { build, preview } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
 import { compatibilityFixture } from './fixture.mjs'
 import { verifyNativeRouting } from './verify-native-routing.mjs'
+import { verifyMicroApp } from './verify-micro-app.mjs'
+import { verifyShowcase } from './verify-showcase.mjs'
+import { catalogBase, catalogExternal } from './showcase-paths.mjs'
 import { chromium, expect, firefox, webkit } from '@playwright/test'
 
 await mkdir('dist', { recursive: true })
 const outDir = await mkdtemp(join(process.cwd(), 'dist/compatibility-'))
 let server
 let child
+const strictReplay = process.argv.includes('--react-development')
+if (strictReplay) process.env.NODE_ENV = 'development'
 try {
   await build({
     configFile: false,
+    plugins: [tailwindcss()],
+    logLevel: 'error',
     publicDir: 'experiments/compatibility/public',
     build: { outDir, rollupOptions: { input: 'experiments/compatibility/index.html' } },
   })
@@ -28,20 +36,35 @@ try {
       configFile: false,
       plugins: [compatibilityFixture()],
       build: { outDir },
-      preview: { host: '127.0.0.1' },
+      preview: { host: '127.0.0.1', port: 0 },
     })
     const childOrigin = new URL(child.resolvedUrls.local[0]).origin
-    const url = server.resolvedUrls.local[0] + 'experiments/compatibility/index.html'
+    const url = new URL(server.resolvedUrls.local[0]).origin + catalogBase + '/products'
       + '?catalogOrigin=' + encodeURIComponent(childOrigin)
     const childEntry = childOrigin + '/frame/catalog/' + Buffer.from(new URL(url).origin).toString('base64url')
     const browser = await engine.launch()
     try {
+      if (!process.argv.includes('--native-only') && !process.argv.includes('--micro-only')) {
+        await verifyShowcase(browser, new URL(url).origin)
+        console.log(engine.name(), 'showcase interactions and SDK examples passed')
+      }
+      if (process.argv.includes('--showcase-only')) continue
+      if (!process.argv.includes('--native-only')) {
+        await verifyMicroApp(browser, new URL(url).origin, childOrigin, { strictReplay })
+        console.log(engine.name(), 'MicroApp integration, native and controlled routing, scope, height and cleanup passed')
+      }
+      if (process.argv.includes('--micro-only')) continue
       await verifyNativeRouting(browser, new URL(url).origin)
       console.log(engine.name(), 'native iframe routing passed: push, replace, query/hash, history, reload and menu retention')
       if (process.argv.includes('--native-only')) continue
       const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
       page.on('pageerror', error => console.error(engine.name(), error.message))
-      await page.goto(url)
+      const imageURL = childOrigin + '/media/catalog/transit-backpack.png'
+      const [imageResponse] = await Promise.all([
+        page.waitForResponse(response => response.url() === imageURL && response.ok()),
+        page.goto(url),
+      ])
+      assert.equal(imageResponse.headers()['content-type'], 'image/png')
       const frame = page.frameLocator('iframe[title="Workspace"]')
       const iframe = page.locator('iframe[title="Workspace"]')
       const content = frame.getByTestId('catalog-content')
@@ -51,9 +74,7 @@ try {
         await expect.poll(async () => (await iframeHeight()) - Math.max(480, Math.min(1000, await contentHeight()))).toBe(0)
         return iframeHeight()
       }
-      const childHeading = frame.getByText('Product workspace', { exact: true })
-      await childHeading.waitFor()
-      assert.equal(await childHeading.evaluate(element => getComputedStyle(element).color), 'rgb(177, 22, 50)')
+      await expect(frame.getByTestId('catalog-style-probe')).toHaveCSS('color', 'rgb(177, 22, 50)')
       assert.equal(await page.getByRole('heading', { name: 'Catalog' })
         .evaluate(element => getComputedStyle(element).color), 'rgb(22, 35, 59)')
       const rows = frame.getByRole('combobox', { name: /rows per page/i })
@@ -77,8 +98,8 @@ try {
       await rows.click()
       await frame.getByRole('option', { name: '5', exact: true }).click()
       await expect(frame.getByRole('row')).toHaveCount(6)
-      await expect.poll(iframeHeight).toBe(480)
-      assert.ok(await contentHeight() < 480)
+      const fiveRows = await checkHeight()
+      assert.ok(fiveRows < tenRows)
       await rows.click()
       await frame.getByRole('option', { name: '10', exact: true }).click()
       await expect(frame.getByRole('row')).toHaveCount(11)
@@ -87,22 +108,17 @@ try {
       await expect.poll(iframeHeight).toBe(tenRows + 40)
       await content.evaluate(node => { node.style.paddingBottom = '' })
       await expect.poll(iframeHeight).toBe(tenRows)
-      console.log(engine.name(), 'catalog auto height', tenRows, '→ 1000 → 480 →', tenRows)
-      const productLink = frame.getByRole('link', { name: 'Product 01', exact: true })
-      await expect(productLink).toHaveAttribute('href', new URL('/catalog/products/1', url).href)
-      const imageURL = childOrigin + '/media/catalog/product-placeholder.png'
-      const [imageResponse] = await Promise.all([
-        page.waitForResponse(response => response.url() === imageURL && response.ok()),
-        productLink.click(),
-      ])
-      assert.equal(imageResponse.headers()['content-type'], 'image/png')
+      console.log(engine.name(), 'catalog auto height', tenRows, '→ 1000 →', fiveRows, '→', tenRows)
+      const productLink = frame.getByRole('link', { name: 'Transit Backpack · Slate', exact: true })
+      await expect(productLink).toHaveAttribute('href', new URL(catalogBase + '/products/1', url).href)
+      await productLink.click()
       const editor = frame.getByRole('textbox', { name: /name/i })
       await editor.waitFor()
       await expect(frame.getByRole('img', { name: 'Product thumbnail' })).toHaveAttribute('src', imageURL)
-      await expect.poll(() => new URL(page.url()).pathname).toBe('/catalog/products/1')
+      await expect.poll(() => new URL(page.url()).pathname).toBe(catalogBase + '/products/1')
       const detail = page.url()
       await page.goBack()
-      await frame.getByText('Product 01', { exact: true }).waitFor()
+      await frame.getByText('Transit Backpack · Slate', { exact: true }).waitFor()
       await page.goForward()
       await editor.waitFor()
       await page.reload()
@@ -128,7 +144,7 @@ try {
       await expect(metadata).toHaveCSS('color', 'rgb(54, 89, 189)')
       await page.getByRole('button', { name: 'Dark theme' }).click()
       await expect(metadata).toHaveCSS('color', 'rgb(169, 186, 255)')
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(18, 18, 18)')
+      await expect(page.locator('[data-catalog-workspace]')).toHaveCSS('background-color', 'rgb(18, 18, 18)')
       assert.equal(await originalFrame.evaluate(element => element.isConnected), true)
       await expect(editor).toHaveValue('Updated product')
       await frame.getByRole('combobox', { name: /status/i }).click()
@@ -204,31 +220,31 @@ try {
       await localConfirmation.waitFor({ state: 'hidden' })
 
       // The child deployment also serves a trusted same-origin host for workspace rendering.
-      await page.goto(childOrigin + '/catalog/products')
+      await page.goto(childOrigin + catalogBase + '/products')
       const workspace = page.locator('[data-minister-outlet="workspace"]')
       const nameLink = workspace.getByRole('link', { name: 'Updated product', exact: true })
       const openProduct = () => nameLink.click()
-      await expect(nameLink).toHaveAttribute('href', childOrigin + '/catalog/products/1')
-      assert.equal(await nameLink.evaluate(element => new URL('./1', element.baseURI).href), childOrigin + '/catalog/1')
+      await expect(nameLink).toHaveAttribute('href', childOrigin + catalogBase + '/products/1')
+      assert.equal(await nameLink.evaluate(element => new URL('./1', element.baseURI).href), childOrigin + catalogBase + '/1')
       const [read] = await Promise.all([
         page.waitForResponse(response => response.url() === childOrigin + '/api/catalog/1'
           && response.request().method() === 'GET' && response.ok()),
         openProduct(),
       ])
-      await expect.poll(() => new URL(page.url()).pathname).toBe('/catalog/products/1')
+      await expect.poll(() => new URL(page.url()).pathname).toBe(catalogBase + '/products/1')
       const workspaceEditor = workspace.getByRole('textbox', { name: /name/i })
       await expect(workspaceEditor).toHaveValue('Updated product')
-      assert.equal((await read.json()).data.thumbnail, './product-placeholder.png')
+      assert.equal((await read.json()).data.thumbnail, './transit-backpack.png')
       assert.equal(read.request().frame().parentFrame(), page.mainFrame())
       assert.match(new URL(read.request().frame().url()).pathname, /^\/frame\/catalog\/[^/]+\/workspace/)
       const image = workspace.getByRole('img', { name: 'Product thumbnail' })
-      await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBe(144)
+      await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBeGreaterThan(0)
       assert.deepEqual(await image.evaluate(element => ({
         image: element.currentSrc,
-        rawImage: new URL('./product-placeholder.png', element.baseURI).href,
+        rawImage: new URL('./transit-backpack.png', element.baseURI).href,
       })), {
         image: imageURL,
-        rawImage: childOrigin + '/catalog/products/product-placeholder.png',
+        rawImage: childOrigin + catalogBase + '/products/transit-backpack.png',
       })
       assert.ok(await workspaceEditor.evaluate(element =>
         element.ownerDocument === document && element.getRootNode() instanceof ShadowRoot
@@ -236,15 +252,15 @@ try {
       assert.equal(await frame.getByTestId('catalog-content').count(), 0)
       await page.goBack()
       await expect(nameLink).toBeVisible()
-      await expect.poll(() => new URL(page.url()).pathname).toBe('/catalog/products')
+      await expect.poll(() => new URL(page.url()).pathname).toBe(catalogBase + '/products')
       await page.goForward()
       await expect(workspaceEditor).toHaveValue('Updated product')
-      await expect.poll(() => new URL(page.url()).pathname).toBe('/catalog/products/1')
+      await expect.poll(() => new URL(page.url()).pathname).toBe(catalogBase + '/products/1')
       await page.reload()
       await expect(workspaceEditor).toHaveValue('Updated product')
 
       const share = workspace.getByRole('link', { name: 'Open in a new tab', exact: true })
-      const shareURL = childOrigin + '/catalog/products/1?view=details#details'
+      const shareURL = childOrigin + catalogBase + '/products/1?view=details#details'
       await expect(share).toHaveAttribute('href', shareURL)
       const [opened] = await Promise.all([page.waitForEvent('popup'), share.click()])
       try {
@@ -255,7 +271,7 @@ try {
         await opened.close()
       }
 
-      const workspaceDeepLink = childOrigin + '/catalog/products/1?tag=one&tag=two#details'
+      const workspaceDeepLink = childOrigin + catalogBase + '/products/1?tag=one&tag=two#details'
       const runtimeDeepLink = childOrigin + '/frame/catalog/' + Buffer.from(childOrigin).toString('base64url')
         + '/workspace/products/1?tag=one&tag=two#details'
       await page.goto(workspaceDeepLink)
@@ -331,7 +347,7 @@ try {
       const deleted = await deletion
       assert.equal(deleted.url(), childOrigin + '/api/catalog/1')
       assert.equal(deleted.status(), 200)
-      await workspace.getByText('Product 02', { exact: true }).waitFor()
+      await workspace.getByText('Ridge Bottle · Ochre', { exact: true }).waitFor()
       await expect(workspace.getByText('Updated product', { exact: true })).toHaveCount(0)
       assert.equal((await page.request.get(childOrigin + '/api/catalog/1')).status(), 404)
       assert.equal(deletes, 1)
@@ -366,7 +382,7 @@ try {
       await task.waitFor({ state: 'hidden' })
       await frame.getByRole('link', { name: 'Completed', exact: true }).click()
       await task.waitFor()
-      assert.equal(new URL(page.url()).pathname, '/external-tasks')
+      assert.equal(new URL(page.url()).pathname, catalogExternal)
       console.log(engine.name(), 'unmodified React TodoMVC add, completion and filters passed')
     } finally {
       await browser.close()

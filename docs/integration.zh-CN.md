@@ -2,6 +2,8 @@
 
 [English](integration.md)
 
+本文使用已发布 npm 版本的 `MinisterApp`。当前源码的 `MicroApp` 用法和演示入口见[快速开始](quickstart.zh-CN.md)和[详细接入](micro-app.zh-CN.md)。
+
 ## 依赖
 
 从 npm 安装。React 消费者安装自己的 React 与 React DOM，使用路由适配器时安装 React Router 7。核心 `connectMinister` 可独立使用。

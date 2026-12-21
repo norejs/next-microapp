@@ -1,5 +1,5 @@
 import {
-  disposeEvent, duration, httpOrigin, isName, isRequestId, isRevision, isRoute,
+  duration, httpOrigin, isName, isRequestId, isRevision, isRoute,
   isToken, receive, send, stateProjection, token, version,
 } from './wire.js'
 
@@ -117,6 +117,12 @@ export function createHostConnection({ frame, origin, getOptions, onStatus, onHe
   function route() {
     if (phase !== 'ready') return
     const options = getOptions()
+    for (const [id, call] of calls) {
+      if (options.capabilities && Object.hasOwn(options.capabilities, call.name)
+        && typeof options.capabilities[call.name] === 'function') continue
+      cancel(id)
+      post({ type: 'result', id, ok: false, code: 'ABORTED' })
+    }
     if (updateRoute(options)) post({ type: 'route', route: readRoute() })
     if (updateState(options)) post({ type: 'state', state: readState() })
   }
@@ -188,7 +194,7 @@ export function createHostConnection({ frame, origin, getOptions, onStatus, onHe
       return
     }
     const controller = new AbortController()
-    const call = { controller, timer: setTimeout(() => {
+    const call = { name: message.name, controller, timer: setTimeout(() => {
       if (calls.get(message.id) !== call) return
       cancel(message.id)
       if (phase === 'ready' && generation === message.generation && session === message.session) {
@@ -266,6 +272,18 @@ export function createHostConnection({ frame, origin, getOptions, onStatus, onHe
   status('loading')
 
   return {
+    resume() {
+      if (phase === 'connecting' && !generation) startGeneration()
+    },
+    suspend() {
+      if (phase === 'disposed' || phase === 'failed') return
+      if (phase === 'ready') {
+        post({ type: 'disconnect' })
+        startDeadline()
+      }
+      revoke()
+      status('connecting')
+    },
     load() {
       if (phase !== 'disposed' && phase !== 'failed') startGeneration()
     },

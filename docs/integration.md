@@ -2,6 +2,8 @@
 
 [简体中文](integration.zh-CN.md)
 
+This guide covers the published npm release using `MinisterApp`. For the current source's `MicroApp` API and equivalent examples, see the [quickstart](quickstart.md) and [MicroApp guide](micro-app.md).
+
 ## Install from npm
 
 ```sh

@@ -1,17 +1,45 @@
+import { previousShowcasePath } from './showcase-paths.mjs'
+
+const productLines = [
+  { name: 'Transit Backpack · Slate', category: 'Bags', price: 94, thumbnail: './transit-backpack.png' },
+  { name: 'Ridge Bottle · Ochre', category: 'Drinkware', price: 32, thumbnail: './ridge-bottle.png' },
+  { name: 'Field Notebook', category: 'Stationery', price: 16 },
+  { name: 'Daytrip Pouch', category: 'Bags', price: 38 },
+  { name: 'Studio Headphones', category: 'Electronics', price: 129 },
+  { name: 'Cove Travel Mug', category: 'Drinkware', price: 28 },
+]
+const editions = ['', ' · Classic', ' · Travel', ' · Plus', ' · Limited', ' · Compact']
+
 export function compatibilityFixture() {
-  const products = Array.from({ length: 32 }, (_, index) => ({
-    id: index + 1,
-    name: 'Product ' + String(index + 1).padStart(2, '0'),
-    status: index % 2 ? 'draft' : 'active',
-    metadata: '',
-    thumbnail: './product-placeholder.png',
-  }))
+  const products = Array.from({ length: 32 }, (_, index) => {
+    const product = productLines[index % productLines.length]
+    return {
+      ...product,
+      name: product.name + editions[Math.floor(index / productLines.length)],
+      thumbnail: product.thumbnail ?? './product-placeholder.png',
+      id: index + 1,
+      sku: 'FG-' + (1001 + index),
+      stock: index % 5 === 1 ? 0 : index * 7 % 63 + 12,
+      status: index % 2 ? 'draft' : 'active',
+      metadata: '',
+    }
+  })
   return {
     name: 'compatibility-fixture',
     configurePreviewServer(server) {
       server.middlewares.use(async (request, response, next) => {
         const url = new URL(request.url, 'http://localhost')
-        if (/^\/(catalog(?:\/.*)?|overview|tasks|external-tasks|frame\/catalog\/[^/]+(?:\/.*)?|native(?:\/.*)?|frame\/native\/catalog(?:\/.*)?)$/.test(url.pathname)) {
+        const destination = url.pathname === '/experiments/compatibility/index.html' && url.searchParams.has('tasksFor')
+          ? '/frame/tasks' : previousShowcasePath(url.pathname)
+        if (destination) return response.writeHead(302, { Location: destination + url.search }).end()
+        if (url.pathname === '/frame/micro/native/redirect') {
+          return response.writeHead(302, { Location: '/frame/micro/native/products' }).end()
+        }
+        if (/^\/(?:showcase|frame\/(?:micro|showcase|tasks))(?:\/|$)/.test(url.pathname)) {
+          request.url = '/experiments/compatibility/index.html' + url.search
+          return next()
+        }
+        if (/^\/frame\/(?:catalog\/[^/]+|native\/catalog)(?:\/.*)?$/.test(url.pathname)) {
           request.url = '/experiments/compatibility/index.html' + url.search
           return next()
         }

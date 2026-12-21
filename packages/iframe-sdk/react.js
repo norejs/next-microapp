@@ -1,16 +1,45 @@
 'use client'
 
-import { createElement, Fragment, useCallback, useId, useLayoutEffect, useRef, useState,
+import { createContext, createElement, Fragment, useCallback, useContext, useId, useLayoutEffect, useRef, useState,
   useSyncExternalStore } from 'react'
 import { createPortal, flushSync } from 'react-dom'
-import { createHostConnection } from './host.js'
+import { getBrowserNavigation } from './browser-navigation.js'
+import { attachMinisterHost } from './host-runtime.js'
 import { createNativeRoute } from './native-route.js'
 import { disposeEvent } from './wire.js'
 
+export { MinisterChildProvider, useMinisterActions, useMinisterSharedState } from './child-react.js'
+
 const portalAccess = Symbol.for('minister:portal-access')
 
-export function MinisterProvider({ children }) {
-  return createElement('div', { 'data-minister-scope': '', style: { display: 'contents' } }, children)
+const MinisterHostContext = createContext(null)
+
+export function MinisterProvider({ children, navigation, sharedState }) {
+  const parent = useContext(MinisterHostContext)
+  return createElement(MinisterHostContext.Provider, { value: {
+    navigation: navigation ?? parent?.navigation, sharedState,
+  } },
+    createElement('div', { 'data-minister-scope': '', style: { display: 'contents' } }, children))
+}
+
+export function useMinisterNavigate() {
+  const navigation = useContext(MinisterHostContext)?.navigation
+  return useCallback(intent => (navigation ?? getBrowserNavigation(window)).navigate(intent), [navigation])
+}
+
+export function MicroApp({ src, routing, connected, ...props }) {
+  const host = useContext(MinisterHostContext)
+  const routeMode = routing?.mode ?? 'native'
+  const sharedState = host?.sharedState
+  const mode = connected || sharedState !== undefined || props.events || props.capabilities
+    || props.height === 'auto' || props.portal || routing?.mode === 'controlled' ? 'connected' : 'plain'
+  const route = routing && { ...routing, mode: routeMode, port: host?.navigation }
+
+  return createElement(MinisterFrame, {
+    ...props, height: props.height ?? props.style?.height,
+    managed: true, url: src, mode, routing: route, sharedState,
+    key: JSON.stringify([src, routing?.base, routing?.fallback, routing && routeMode]),
+  })
 }
 
 export function MinisterOutlet({ name, css = '', nonce, onContainer, isolateInstances = false }) {
@@ -163,22 +192,26 @@ function configurePortals(frame, instanceId, origin) {
   return { prune, dispose }
 }
 
-function Frame({ url, mode, nativeRouting, portal, instanceId, title, height, minHeight, maxHeight, allow, sandbox, referrerPolicy,
-  onHeight, onClient, statusChanged, ...options }) {
+function Frame({ url, mode, nativeRouting, routing, managed, portal, instanceId, title, height, minHeight, maxHeight,
+  allow, sandbox, referrerPolicy, className, style, onHeight, onClient, statusChanged, pending, ...options }) {
   const [source] = useState(url)
   const [native, setNative] = useState(null)
   const frame = useRef(null)
+  const assigned = useRef(null)
   const connection = useRef(null)
-  const portals = useRef(null)
   const props = useRef(null)
   const mirrorsNativeRoute = Boolean(nativeRouting)
   const nativeBase = nativeRouting?.base
   const nativeFallback = nativeRouting?.fallback
   const frameUrl = mirrorsNativeRoute ? native?.source : source
+  const routePort = routing?.port
+  const routeMode = routing?.mode
+  const routeBase = routing?.base
+  const routeFallback = routing?.fallback
 
   useLayoutEffect(() => {
     props.current = { ...options, nativeRouting, height, minHeight, maxHeight, onHeight, onClient, statusChanged }
-    connection.current?.route()
+    connection.current?.refresh()
   })
 
   useLayoutEffect(() => {
@@ -195,65 +228,72 @@ function Frame({ url, mode, nativeRouting, portal, instanceId, title, height, mi
       throw new TypeError('Minister requires an HTTP(S) iframe URL')
     }
     const stopNative = native?.observe(element, () => props.current.nativeRouting)
-    if (mode === 'plain') return () => {
-      stopNative?.()
-      props.current.statusChanged({ phase: 'disposed' })
-    }
-
-    portals.current = portal && origin === window.location.origin
+    let portals = mode === 'connected' && portal && origin === window.location.origin
       ? configurePortals(element, instanceId, origin) : null
-    const client = createHostConnection({
-      frame: element,
-      origin,
-      getOptions: () => props.current,
-      onStatus(status) {
-        props.current.statusChanged(status)
-        if (status.phase === 'failed') {
-          portals.current?.dispose()
-          portals.current = null
-        }
-      },
-      onHeight(measured) {
-        const current = props.current
-        if (current.height !== 'auto') return
-        const size = Math.max(current.minHeight, Math.min(current.maxHeight, Math.ceil(measured)))
-        const cssHeight = size + 'px'
-        if (element.style.height === cssHeight) return
-        element.style.height = cssHeight
-        current.onHeight?.(size)
-      },
-    })
+    const replacing = assigned.current?.element !== element || assigned.current.port !== routePort
+    if (replacing) assigned.current = { element, port: routePort, loaded: false }
+    const route = routeMode && { mode: routeMode, base: routeBase, fallback: routeFallback,
+      port: routePort ?? getBrowserNavigation(element.ownerDocument.defaultView) }
+    let client
+    try {
+      client = attachMinisterHost(element, {
+        url: frameUrl, mode, routing: route,
+        getOptions: () => props.current,
+        onLoad() {
+          assigned.current.loaded = true
+          portals?.prune()
+        },
+        onStatus(status) {
+          props.current.statusChanged(status)
+          if (status.phase === 'failed') {
+            portals?.dispose()
+            portals = null
+          }
+        },
+        onHeight(measured) {
+          const current = props.current
+          if (current.height !== 'auto') return
+          const size = Math.max(current.minHeight, Math.min(current.maxHeight, Math.ceil(measured)))
+          const cssHeight = size + 'px'
+          if (element.style.height === cssHeight) return
+          element.style.height = cssHeight
+          current.onHeight?.(size)
+        },
+      })
+    } catch (error) {
+      stopNative?.()
+      portals?.dispose()
+      throw error
+    }
     connection.current = client
-    props.current.onClient?.({ emit: client.emit })
+    if (mode === 'connected') props.current.onClient?.({ emit: client.emit })
+    if (managed && replacing) element.src = client.source
+    else if (assigned.current.loaded) client.loaded()
     return () => {
       stopNative?.()
       connection.current = null
       try {
-        portals.current?.dispose()
-        portals.current = null
+        portals?.dispose()
       } finally {
         client.dispose()
-        props.current.onClient?.(null)
+        if (mode === 'connected') props.current.onClient?.(null)
       }
     }
-  }, [frameUrl, native, portal, mode, instanceId])
+  }, [frameUrl, native, portal, mode, instanceId, managed, routePort, routeMode, routeBase, routeFallback])
 
   if (!frameUrl) return null
   return createElement('iframe', {
-    ref: frame, title, src: frameUrl, allow, sandbox, referrerPolicy,
-    style: { height: height === 'auto' ? minHeight : height },
-    onLoad() {
-      if (mode === 'plain') props.current.statusChanged({ phase: 'loaded' })
-      else {
-        portals.current?.prune()
-        connection.current?.load()
-      }
-    },
+    ref: frame, title, className, src: managed ? undefined : frameUrl, allow, sandbox, referrerPolicy,
+    style: { ...style, height: height === 'auto' ? minHeight : height, ...(pending ? { visibility: 'hidden' } : {}) },
   })
 }
 
-export function MinisterApp({ nativeRouting, mode = nativeRouting ? 'plain' : 'connected', appId, instanceId, portal = false, height = 235,
-  minHeight = 235, maxHeight = 1500, onStatus, renderStatus, ...props }) {
+export function MinisterApp(props) {
+  return createElement(MinisterFrame, props)
+}
+
+function MinisterFrame({ nativeRouting, mode = nativeRouting ? 'plain' : 'connected', appId, instanceId, portal = false,
+  height = 235, minHeight = 235, maxHeight = 1500, onStatus, renderStatus, ...props }) {
   const generatedId = useId()
   const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState({ phase: 'loading' })
@@ -273,14 +313,19 @@ export function MinisterApp({ nativeRouting, mode = nativeRouting ? 'plain' : 'c
     if (currentAttempt.current === attempt && next.phase !== 'disposed') setStatus(next)
   }
 
+  const routePhase = status.route?.phase
+  const pending = routePhase === 'pending'
+  const failed = status.phase === 'failed' || routePhase === 'failed'
+
   return createElement(Fragment, null,
     createElement(Frame, { ...props, ...identity, key: nativeRouting
       ? JSON.stringify([attempt, nativeRouting.base, nativeRouting.fallback]) : attempt, mode, nativeRouting, portal,
-      height, minHeight, maxHeight, statusChanged }),
+      height, minHeight, maxHeight, statusChanged, pending: pending || routePhase === 'failed' }),
     renderStatus ? renderStatus({ ...identity, ...status }, retry)
-      : status.phase === 'failed' ? createElement('div', { role: 'alert' },
-        status.code ?? 'Minister could not connect',
-        createElement('button', { type: 'button', onClick: retry }, 'Retry')) : null,
+      : failed ? createElement('div', { role: 'alert' },
+        status.code ?? status.route?.code ?? 'Minister could not connect',
+        createElement('button', { type: 'button', onClick: retry }, 'Retry'))
+        : pending ? createElement('div', { role: 'status' }, 'Loading application') : null,
   )
 }
 

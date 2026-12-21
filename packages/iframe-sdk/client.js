@@ -65,6 +65,7 @@ export function connectMinister({ hostOrigin, appVersion, urls: urlOptions, onRo
   function readSnapshot() {
     return Object.freeze({
       status, state, route: route.path, routeEpoch: route.epoch, routeRevision: route.revision,
+      routeAction: route.action,
     })
   }
 

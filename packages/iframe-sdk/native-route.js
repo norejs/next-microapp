@@ -8,6 +8,23 @@ function readRoute({ pathname, search, hash }, base, fallback) {
   return isRoute(route) ? route : null
 }
 
+export function createRoutePaths(entry, { base, fallback = '/' }) {
+  requirePathname(base, 'Host route mount prefix')
+  requirePathname(fallback, 'Default child path')
+  if (base !== '/' && base.endsWith('/')) throw new TypeError('Host route mount prefix must have no trailing slash')
+  if (entry.search || entry.hash) throw new TypeError('Routing requires an iframe base URL without query or hash')
+  const hostBase = base === '/' ? '' : base
+  const childBase = entry.pathname.replace(/\/$/, '')
+  requirePathname(childBase || '/', 'Iframe route base')
+  return {
+    fallback,
+    fromHost: path => isRoute(path) ? readRoute(new URL(path, entry.origin), hostBase, fallback) : null,
+    fromChild: location => location.origin === entry.origin ? readRoute(location, childBase, '/') : null,
+    toHost: path => hostBase + path,
+    toChild: path => new URL(childBase + path, entry.origin).href,
+  }
+}
+
 export function createNativeRoute(url, { base, fallback = '/' }, browser) {
   requirePathname(base, 'Native route mount prefix')
   requirePathname(fallback, 'Native default child path')
@@ -57,26 +74,32 @@ function observeHistoryMethod(history, method, publish) {
 }
 
 function watchFrame(frame, browser, base, onRoute) {
+  return observeFrameHistory(frame, browser, location => readRoute(location, base, '/'), route => {
+    if (route !== null) onRoute(route)
+  })
+}
+
+export function observeFrameHistory(frame, browser, read, onRoute) {
   let observedDocument
   let detach = () => {}
 
   function attach() {
-    const document = frame.contentDocument
+    const document = readableFrameDocument(frame)
     if (document === observedDocument) return
     detach()
     observedDocument = document
     detach = () => {}
     const child = document?.defaultView
-    if (!child || !readRoute(child.location, base, '/')) return
+    if (!child || child.location.protocol === 'about:') return
 
     let previous
     let active = true
     function publish() {
-      if (!active || frame.contentDocument !== document) return
-      const route = readRoute(child.location, base, '/')
+      if (!active || readableFrameDocument(frame) !== document) return
+      const route = read(child.location)
       if (route === previous) return
       previous = route
-      if (route !== null) onRoute(route)
+      onRoute(route)
     }
 
     // Publish after the child's native history write and let its router finish the call.
@@ -103,5 +126,16 @@ function watchFrame(frame, browser, base, onRoute) {
     frame.removeEventListener('load', attach)
     browser.removeEventListener('popstate', attach)
     detach()
+  }
+}
+
+export function readableFrameDocument(frame) {
+  try {
+    // WebKit can expose a WindowProxy whose Document is inaccessible after navigation.
+    const document = frame.contentDocument
+    return document?.defaultView?.location.href ? document : null
+  } catch (error) {
+    if (error.name !== 'SecurityError') throw error
+    return null
   }
 }

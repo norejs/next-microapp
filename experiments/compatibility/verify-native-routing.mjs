@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { expect } from '@playwright/test'
+import { nativeCheckBase } from './showcase-paths.mjs'
 
 export async function verifyNativeRouting(browser, origin) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
@@ -7,12 +8,12 @@ export async function verifyNativeRouting(browser, origin) {
   page.on('pageerror', error => errors.push(error.message))
 
   try {
-    const hostBase = origin + '/native/catalog'
+    const hostBase = origin + nativeCheckBase + '/catalog'
     const childBase = origin + '/frame/native/catalog'
-    const overview = origin + '/native/overview'
+    const overview = origin + nativeCheckBase + '/overview'
     const iframe = page.getByTitle('Catalog iframe')
     const child = iframe.contentFrame()
-    const product = child.getByRole('link', { name: 'Product 01', exact: true })
+    const product = child.getByRole('link', { name: 'Transit Backpack · Slate', exact: true })
     const name = child.getByRole('textbox', { name: 'Name', exact: true })
     const menu = page.getByRole('navigation', { name: 'Workspace navigation' })
     const length = () => page.evaluate(() => history.length)
@@ -34,7 +35,7 @@ export async function verifyNativeRouting(browser, origin) {
 
     await product.click()
     await expectRoute('/products/1')
-    await expect(name).toHaveValue('Product 01')
+    await expect(name).toHaveValue('Transit Backpack · Slate')
     assert.equal(await length(), baseline + 1)
     const mirroredState = await page.evaluate(() => history.state)
     assert.ok(mirroredState === null || mirroredState.hostScroll === 24)
@@ -45,7 +46,7 @@ export async function verifyNativeRouting(browser, origin) {
     assert.deepEqual(await page.evaluate(() => history.state), { hostScroll: 24 })
     await traverse(1)
     await expectRoute('/products/1')
-    await expect(name).toHaveValue('Product 01')
+    await expect(name).toHaveValue('Transit Backpack · Slate')
 
     const deepLink = '/products/1?tag=one&tag=two#details'
     await name.evaluate(() => history.replaceState(history.state, '', '?tag=one&tag=two#details'))
@@ -58,7 +59,7 @@ export async function verifyNativeRouting(browser, origin) {
     await expect(iframe).toHaveCount(1)
     await traverse(-1)
     await expectRoute(deepLink)
-    await expect(name).toHaveValue('Product 01')
+    await expect(name).toHaveValue('Transit Backpack · Slate')
     assert.equal(await name.evaluate(() => window.catalogDocument), 'original')
     await traverse(-1)
     await expectRoute('/products')
@@ -69,17 +70,17 @@ export async function verifyNativeRouting(browser, origin) {
     await expect(page).toHaveURL(overview)
     await menu.getByRole('button', { name: 'Catalog' }).click()
     await expectRoute(deepLink)
-    await expect(name).toHaveValue('Product 01')
+    await expect(name).toHaveValue('Transit Backpack · Slate')
     assert.equal(await name.evaluate(() => window.catalogDocument), 'original')
 
     await page.reload()
     await expectRoute(deepLink)
-    await expect(name).toHaveValue('Product 01')
+    await expect(name).toHaveValue('Transit Backpack · Slate')
     await expect(iframe).toHaveAttribute('src', childBase + deepLink)
 
     await page.goto(hostBase + '/products/2?tag=one&tag=two#details')
     await expectRoute('/products/2?tag=one&tag=two#details')
-    await expect(name).toHaveValue('Product 02')
+    await expect(name).toHaveValue('Ridge Bottle · Ochre')
     const detailLength = await length()
     await name.evaluate(() => { location.hash = '#next' })
     await expectRoute('/products/2?tag=one&tag=two#next')
@@ -92,7 +93,7 @@ export async function verifyNativeRouting(browser, origin) {
       iframe.evaluate((node, url) => node.contentWindow.location.assign(url), childBase + '/products/1'),
     ])
     await expectRoute('/products/1')
-    await expect(name).toHaveValue('Product 01')
+    await expect(name).toHaveValue('Transit Backpack · Slate')
     assert.equal(read.request().frame().parentFrame(), page.mainFrame())
     await child.getByRole('link', { name: 'Open in a new tab' }).evaluate(link => link.removeAttribute('target'))
     await child.getByRole('link', { name: 'Open in a new tab' }).click()

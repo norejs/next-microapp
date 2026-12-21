@@ -6,7 +6,7 @@ Embed independently deployed Web applications in an iframe. The host keeps its p
 
 ![Minister Frame architecture](docs/architecture.en.svg)
 
-[Integration guide](docs/integration.md) · [Protocol](docs/iframe-spec.md) · [Illustrated architecture](docs/architecture.en.html) · [Changelog](CHANGELOG.md)
+[Quickstart](docs/quickstart.md) · [MicroApp guide](docs/micro-app.md) · [Published release integration](docs/integration.md) · [Protocol](docs/iframe-spec.md) · [Illustrated architecture](docs/architecture.en.html) · [Changelog](CHANGELOG.md)
 
 ## Install from npm
 
@@ -32,6 +32,10 @@ export function Catalog() {
 ```
 
 Use connected mode for SDK communication across origins. Trusted same-origin applications can use native iframe route observation and opt into React Portal rendering in a host outlet. [Integration examples](docs/integration.md) · [Deployment and permissions](docs/deployment.md)
+
+## Try the current MicroApp preview
+
+From the repository root, run `npm run demo` after installing dependencies. The [quickstart](docs/quickstart.md#try-the-current-microapp-api) links to the native, controlled and React Router demos. The [MicroApp guide](docs/micro-app.md) describes the API implemented in the current source.
 
 ## Compatibility
 

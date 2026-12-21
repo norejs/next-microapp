@@ -4,6 +4,8 @@
 
 This document describes `@norejs/next-microapp@0.1.0-beta.2`. The [requirements](requirements.md) define the acceptance scope. The [integration guide](integration.md) uses the published npm package.
 
+The [Host SDK specification](host-sdk-spec.md) describes the unreleased React component and its bidirectional navigation contract.
+
 ## 1. Integration and ownership
 
 The host configures the app and instance IDs, child URL, mode, permitted capabilities and state projection. Instance IDs are unique within a provider. Instances at the same URL have their own frames, sessions, calls, subscriptions and Portal containers.

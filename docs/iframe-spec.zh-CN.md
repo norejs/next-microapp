@@ -4,6 +4,8 @@
 
 本文落实 [R01–R12](requirements.zh-CN.md) 和 [Wujie](https://github.com/Tencent/wujie)。实现以独立 npm 包及 React 适配为入口。文中的验收条件是交付门槛，支持矩阵以实际结果为准。
 
+[宿主 SDK 规范](host-sdk-spec.zh-CN.md) 描述尚未发布的 React 宿主组件和双向路由，当前发布包以本文和接入指南为准。
+
 ## 1. 接入与职责
 
 - 宿主配置应用标识、实例标识、初始 URL、模式、可用能力和状态投影。实例标识在同一 Provider 内唯一。不同挂载实例即使 URL 相同，也拥有独立 iframe、连接、调用、订阅和 Portal 资源。

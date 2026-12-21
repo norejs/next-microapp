@@ -1,11 +1,58 @@
 'use client'
 
-import { createElement, useLayoutEffect, useMemo } from 'react'
-import { BrowserRouter, Router, createPath, parsePath } from 'react-router'
+import { createElement, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { BrowserRouter, Router, createPath, parsePath, useHref, useLocation, useNavigate } from 'react-router'
+import { getBrowserNavigation, readLocation } from './browser-navigation.js'
 import { isRoute, requirePathname } from './wire.js'
+import { useMinisterChildConnection } from './child-react.js'
+import { MinisterProvider } from './react.js'
 
-function readLocation(location) {
-  return location.pathname + location.search + location.hash
+export function MinisterRouterProvider({ sharedState, children }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const base = useHref('/').replace(/\/$/, '')
+  const current = useRef({ base, navigate })
+  const published = useRef(null)
+  const [navigation] = useState(() => ({
+    getSnapshot: () => getBrowserNavigation(window).getSnapshot(),
+    subscribe: listener => getBrowserNavigation(window).subscribe(listener),
+    navigate(intent) {
+      const { base, navigate } = current.current
+      if (intent.action === 'go') {
+        if (!Number.isSafeInteger(intent.delta) || intent.delta === 0) return false
+        navigate(intent.delta)
+        return true
+      }
+      if ((intent.action !== 'replace' && intent.action !== 'push') || !isRoute(intent.path)) return false
+      const target = new URL(intent.path, window.location.href)
+      const inBase = target.pathname === base || target.pathname.startsWith(base + '/')
+      if (!inBase) return false
+      const path = readLocation(target)
+      if (path === readLocation(window.location)) return true
+      navigate({ pathname: target.pathname.slice(base.length) || '/', search: target.search, hash: target.hash }, {
+        replace: intent.action === 'replace',
+      })
+      const port = getBrowserNavigation(window)
+      port.refresh()
+      return port.getSnapshot().path === path
+    },
+  }))
+
+  useLayoutEffect(() => {
+    current.current = { base, navigate }
+    const path = base + readLocation(location)
+    const actual = readLocation(window.location)
+    // BrowserRouter can render an earlier location while another history change is pending.
+    if (actual !== path && !(location.pathname === '/' && actual === base + location.search + location.hash)) return
+    const port = getBrowserNavigation(window)
+    const snapshot = port.getSnapshot()
+    const samePathCommit = published.current && published.current.location !== location
+      && published.current.snapshot === snapshot
+    port.refresh(Boolean(samePathCommit))
+    published.current = { location, snapshot: port.getSnapshot() }
+  }, [base, location, navigate])
+
+  return createElement(MinisterProvider, { navigation, sharedState }, children)
 }
 
 function routePath(to) {
@@ -142,4 +189,12 @@ export function MinisterRouter({ client, route, documentBase = '', permalink, ch
   const navigationType = route.action === 'push' ? 'PUSH' : route.action === 'replace' ? 'REPLACE' : 'POP'
   const location = { ...parsePath(route.path), key: String(route.revision ?? 'default') }
   return createElement(Router, { location, navigationType, navigator }, children)
+}
+
+export function MinisterChildRouter({ documentBase = '', permalink, fallback = null, children }) {
+  const { client, route, routeAction, routeRevision } = useMinisterChildConnection()
+  if (!client || (client.embedded && route === null)) return fallback
+  return createElement(MinisterRouter, {
+    client, documentBase, permalink, route: { path: route ?? '/', action: routeAction, revision: routeRevision },
+  }, children)
 }

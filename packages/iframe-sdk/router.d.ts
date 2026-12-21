@@ -1,6 +1,9 @@
 import type { ReactElement, ReactNode } from 'react'
 import type { MinisterClient, MinisterRouteUpdate } from './client.js'
-import type { MinisterNavigation } from './react.js'
+import type { MinisterNavigation, MinisterProviderProps } from './react.js'
+
+/** Use once under a React Router 7 BrowserRouter to share its navigation with MicroApp. */
+export function MinisterRouterProvider(props: Pick<MinisterProviderProps, 'sharedState' | 'children'>): ReactElement
 
 export interface PathnameSnapshot {
   readonly path: string
@@ -38,3 +41,9 @@ export interface MinisterRouterProps {
 }
 
 export function MinisterRouter(props: MinisterRouterProps): ReactElement
+
+export interface MinisterChildRouterProps extends Pick<MinisterRouterProps, 'documentBase' | 'permalink' | 'children'> {
+  fallback?: ReactNode
+}
+
+export function MinisterChildRouter(props: MinisterChildRouterProps): ReactNode

@@ -1,5 +1,5 @@
-import type { IframeHTMLAttributes, ReactElement, ReactNode } from 'react'
-import type { MinisterClient, MinisterSnapshot, SharedState } from './client.js'
+import type { IframeHTMLAttributes, ReactElement, ReactNode, RefObject } from 'react'
+import type { ConnectMinisterOptions, MinisterClient, MinisterSnapshot, SharedState } from './client.js'
 
 export interface MinisterStatus {
   readonly phase: 'loading' | 'loaded' | 'connecting' | 'ready' | 'failed' | 'disposed'
@@ -7,6 +7,11 @@ export interface MinisterStatus {
   readonly instanceId: string
   readonly code?: 'START_TIMEOUT' | 'INCOMPATIBLE_PROTOCOL'
   readonly appVersion?: string
+  readonly route?: Readonly<{
+    phase: 'inactive' | 'pending' | 'synced' | 'failed'
+    path?: string
+    code?: 'NATIVE_ROUTE_UNAVAILABLE'
+  }>
 }
 
 export interface MinisterNavigation {
@@ -66,8 +71,47 @@ export interface MinisterAppProps {
   requestTimeout?: number
 }
 
-export function MinisterProvider(props: { children?: ReactNode }): ReactElement
+export type HostLocation = Readonly<{ path: string; revision: number }>
+
+export type HostNavigation =
+  | { action: 'push' | 'replace'; path: string }
+  | { action: 'go'; delta: number }
+
+export interface HostNavigationPort {
+  getSnapshot(): HostLocation
+  subscribe(listener: () => void): () => void
+  navigate(intent: HostNavigation): boolean
+}
+
+export interface MinisterProviderProps {
+  children?: ReactNode
+  navigation?: HostNavigationPort
+  /** State sent to each MicroApp in this scope. Pass an empty object to clear it without disconnecting. */
+  sharedState?: SharedState
+}
+
+export interface MicroAppProps extends Omit<MinisterAppProps,
+  'url' | 'mode' | 'nativeRouting' | 'path' | 'routeEpoch' | 'onNavigate' | 'sharedState' | 'onClient'>,
+  Pick<IframeHTMLAttributes<HTMLIFrameElement>, 'className' | 'style'> {
+  src: string
+  connected?: boolean
+  active?: boolean
+  routing?: { mode?: 'native' | 'controlled'; base: string; fallback?: string }
+}
+
+export function MicroApp(props: MicroAppProps): ReactElement
+export function MinisterProvider(props: MinisterProviderProps): ReactElement
+export function useMinisterNavigate(): HostNavigationPort['navigate']
 export function MinisterApp(props: MinisterAppProps): ReactElement
+
+export interface MinisterChildProviderProps extends Pick<ConnectMinisterOptions, 'hostOrigin' | 'appVersion' | 'urls'> {
+  children?: ReactNode
+  contentRef?: RefObject<Element | null>
+}
+
+export function MinisterChildProvider(props: MinisterChildProviderProps): ReactElement
+export function useMinisterSharedState(): SharedState
+export function useMinisterActions(): Pick<MinisterClient, 'emit' | 'invoke'>
 
 export interface MinisterOutletProps {
   name: string

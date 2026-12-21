@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-This contributor fixture compares two ways to render an overlay from a child application. Open the demo with `npm run demo` from the repository root and visit [the reference host](http://127.0.0.1:4311/). The browser tests start temporary servers on independent ports. [Contributor setup](../../CONTRIBUTING.md)
+This contributor fixture compares two ways to render an overlay from a child application. The browser tests start temporary servers on independent ports. For manual product acceptance, use the [unified showcase](../../docs/quickstart.md). [Contributor setup](../../CONTRIBUTING.md)
 
 | Mode | Rendering |
 | --- | --- |

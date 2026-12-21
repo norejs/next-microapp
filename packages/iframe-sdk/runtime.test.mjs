@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Link } from 'react-router'
+import { getBrowserNavigation } from './browser-navigation.js'
 import { connectMinister } from './client.js'
 import { createHostConnection } from './host.js'
 import { createNativeRoute } from './native-route.js'
@@ -15,6 +16,41 @@ const childOrigin = 'https://catalog.example.com'
 function runMicrotasks() {
   return new Promise(resolve => setImmediate(resolve))
 }
+
+test('default navigation shares a committed snapshot across subscribers in one window', () => {
+  const browser = new EventTarget()
+  browser.location = new URL(hostOrigin + '/catalog')
+  const write = (state, _title, path) => {
+    browser.history.state = state
+    browser.location = new URL(path, browser.location)
+  }
+  const scroll = { top: 120 }
+  browser.history = { state: scroll, pushState: write, replaceState: write }
+  const navigation = getBrowserNavigation(browser)
+  assert.equal(getBrowserNavigation(browser), navigation)
+  const first = []
+  const second = []
+  const unsubscribe = navigation.subscribe(() => first.push(navigation.getSnapshot()))
+  const dispose = navigation.subscribe(() => second.push(navigation.getSnapshot()))
+  assert.equal(navigation.navigate({ action: 'replace', path: '/catalog?tag=one&tag=two#stock' }), true)
+  assert.deepEqual(first, [{ path: '/catalog?tag=one&tag=two#stock', revision: 1 }])
+  assert.equal(second[0], first[0])
+  assert.equal(browser.history.state, scroll)
+  assert.equal(navigation.navigate({ action: 'push', path: '//elsewhere.example' }), false)
+  assert.equal(navigation.navigate({ action: 'go', delta: 0 }), false)
+  assert.equal(navigation.navigate({ action: 'push', path: first[0].path }), true)
+  assert.equal(navigation.getSnapshot(), first[0])
+  unsubscribe()
+  browser.dispatchEvent(new Event('popstate'))
+  browser.dispatchEvent(new Event('hashchange'))
+  assert.equal(first.length, 1)
+  assert.equal(second.length, 2)
+  assert.equal(second[1].revision, 2)
+  dispose()
+  browser.dispatchEvent(new Event('popstate'))
+  assert.equal(navigation.getSnapshot(), second[1])
+  assert.equal(browser.history.pushState, write)
+})
 
 test('native routing maps deep links and observes native history until disposal', async () => {
   const browser = new EventTarget()

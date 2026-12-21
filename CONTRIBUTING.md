@@ -15,6 +15,6 @@ The release artifact is built with `npm run pack:release`. The command verifies 
 
 ## Reference projects
 
-Run `npm run demo` to start the host at `http://127.0.0.1:4311/`. It demonstrates cross-origin messaging and trusted same-origin Portal.
+Run `npm run demo` and open [the SDK showcase](http://127.0.0.1:4327/showcase). The showcase contains the SDK examples, React Router workspaces and the React Admin catalog. Its interface uses the shadcn/ui New York component source under `experiments/compatibility/ui`.
 
-Run `npm run demo:compatibility` for the React Admin and MUI case. Use `npm run test:compatibility -- --local-only` to verify the production bundle without an external application, or `npm run test:compatibility -- --native-only` to focus on native iframe routing. [Compatibility evidence](docs/compatibility/README.md)
+Use `npm run test:acceptance` for the Chromium and WebKit regression used by CI. It builds the same showcase, serves it on isolated ports and exercises the connected, cross-origin and same-origin catalog cases. The preview fixture serves the in-memory catalog API and internal diagnostic routes used by the tests. [Compatibility evidence](docs/compatibility/README.md)

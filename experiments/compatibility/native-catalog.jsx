@@ -3,10 +3,11 @@ import { AppBar, Box, Button, CssBaseline, List, ListItemButton, Paper, Toolbar,
 import { BrowserRouter } from 'react-router'
 import { MinisterApp } from '@norejs/next-microapp/react'
 import { CatalogPages } from './catalog.jsx'
+import { nativeCheckBase } from './showcase-paths.mjs'
 
-const catalogBase = '/native/catalog'
+const catalogBase = nativeCheckBase + '/catalog'
 const frameBase = '/frame/native/catalog'
-const overview = '/native/overview'
+const overview = nativeCheckBase + '/overview'
 const defaultRoute = '/products'
 
 function hostRoute() {

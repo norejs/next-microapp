@@ -67,10 +67,13 @@ export async function verifyPackedConsumer({ archive, browser = false } = {}) {
     await execFile(process.execPath, ['--input-type=module', '-e', `
       import assert from 'node:assert/strict'
       import { connectMinister } from '${name}'
-      import { MinisterApp, MinisterOutlet, MinisterProvider, MinisterWrap, useMinisterState } from '${name}/react'
-      import { createPathnameController, MinisterRouter } from '${name}/router'
-      for (const value of [connectMinister, MinisterApp, MinisterOutlet, MinisterProvider,
-        MinisterWrap, useMinisterState, createPathnameController, MinisterRouter]) {
+      import { MicroApp, MinisterApp, MinisterChildProvider, MinisterOutlet, MinisterProvider,
+        MinisterWrap, useMinisterActions, useMinisterNavigate, useMinisterSharedState, useMinisterState } from '${name}/react'
+      import { createPathnameController, MinisterChildRouter, MinisterRouter, MinisterRouterProvider } from '${name}/router'
+      assert.throws(() => import.meta.resolve('${name}/host'), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' })
+      for (const value of [connectMinister, MicroApp, MinisterApp, MinisterChildProvider, MinisterOutlet, MinisterProvider,
+        MinisterWrap, useMinisterActions, useMinisterNavigate, useMinisterSharedState, useMinisterState,
+        createPathnameController, MinisterChildRouter, MinisterRouter, MinisterRouterProvider]) {
         assert.equal(typeof value, 'function')
       }
     `], { cwd: directory })
@@ -78,15 +81,25 @@ export async function verifyPackedConsumer({ archive, browser = false } = {}) {
     await writeFile(join(directory, 'consumer.tsx'), `
       import React from 'react'
       import { connectMinister } from '${name}'
-      import { MinisterApp, MinisterOutlet, MinisterProvider, MinisterWrap, useMinisterState } from '${name}/react'
-      import { createPathnameController, MinisterRouter } from '${name}/router'
+      import { MicroApp, MinisterApp, MinisterChildProvider, MinisterOutlet, MinisterProvider,
+        MinisterWrap, useMinisterActions, useMinisterNavigate, useMinisterSharedState, useMinisterState } from '${name}/react'
+      import type { HostNavigationPort } from '${name}/react'
+      import { createPathnameController, MinisterChildRouter, MinisterRouter, MinisterRouterProvider } from '${name}/router'
       const client = connectMinister({ hostOrigin: 'https://host.example', urls: {
         hostBase: '/catalog', assetBase: '/media', apiBase: new URL('https://child.example/api/'),
       } })
       const controller = createPathnameController(window)
       const routing = controller.delegate({ base: '/catalog' })
+      const navigation: HostNavigationPort = {
+        getSnapshot: () => ({ path: '/products', revision: 0 }),
+        subscribe: () => () => {},
+        navigate: intent => intent.action === 'go' || intent.path.startsWith('/products'),
+      }
       function Host() {
-        return <MinisterProvider>
+        return <MinisterProvider navigation={navigation} sharedState={{ theme: 'dark' }}>
+          <MicroApp src="/apps/products" title="Products" routing={{ base: '/products' }}
+            onStatus={status => status.route?.phase} />
+          <MicroApp src="https://reports.example/app" title="Reports" />
           <MinisterOutlet name="modal" isolateInstances onContainer={element => element?.focus()} />
           <MinisterApp url="/apps/inventory" nativeRouting={{ base: '/inventory', fallback: '/items',
             onChange(childPath, hostPath) { void [childPath, hostPath] },
@@ -110,10 +123,35 @@ export async function verifyPackedConsumer({ archive, browser = false } = {}) {
           <MinisterWrap outlet="modal">{target => <img src={client.urls.asset('item.png')} alt={target.tagName} />}</MinisterWrap>
         </MinisterRouter>
       }
-      void [Host, Child]
+      function ProjectedChild() {
+        const state = useMinisterSharedState()
+        const { emit } = useMinisterActions()
+        return <button onClick={() => emit('saved', state.theme)}>Save</button>
+      }
+      function ChildEntry() {
+        const contentRef = React.useRef<HTMLElement>(null)
+        return <MinisterChildProvider contentRef={contentRef}>
+          <main ref={contentRef}><MinisterChildRouter><ProjectedChild /></MinisterChildRouter></main>
+        </MinisterChildProvider>
+      }
+      function DefaultHost() {
+        const navigate = useMinisterNavigate()
+        return <>
+          <button onClick={() => navigate({ action: 'push', path: '/products' })}>Products</button>
+          <MicroApp src="/apps/products" routing={{ base: '/products' }} />
+        </>
+      }
+      function RouterHost() {
+        return <MinisterRouterProvider sharedState={{ locale: 'en' }}>
+          <DefaultHost />
+        </MinisterRouterProvider>
+      }
+      void [Host, Child, ChildEntry, RouterHost]
       // @ts-expect-error Shared state accepts JSON values only.
       const invalid = <MinisterApp url="https://child.example" sharedState={{ now: new Date() }} />
-      void invalid
+      // @ts-expect-error MicroApp takes the provider state directly.
+      const removed = <MicroApp src="/apps/products" share={['theme']} />
+      void [invalid, removed]
     `)
     const typescriptDirectory = dirname(require.resolve('typescript/package.json'))
     await execFile(process.execPath, [join(typescriptDirectory, 'bin', 'tsc'), '--noEmit',

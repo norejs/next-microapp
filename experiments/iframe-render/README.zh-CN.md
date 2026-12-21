@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-从本目录运行 `npm run demo`，打开 http://127.0.0.1:4311/ 可手动验证。运行 `npm test` 会构建到临时目录并用独立端口运行 Chromium 和 WebKit 验收。默认测试自动启动和关闭服务，可与手动演示同时运行。
+手动产品验收使用[统一体验站](../../docs/quickstart.zh-CN.md)。运行 `npm test` 会构建到临时目录并用独立端口运行 Chromium 和 WebKit 验收。默认测试自动启动和关闭服务，可与手动演示同时运行。
 
 | 路径 | 选择器运行方式 |
 | --- | --- |
