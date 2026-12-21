@@ -6,25 +6,11 @@ Minister Frame embeds an existing Web application in a React host. The child kee
 
 ## Install from npm
 
-The current npm release is `0.1.0-beta.2`. Its React host component is `MinisterApp`. Use your application's React and React DOM.
+Install the beta with the `MicroApp` component. Use your application's React and React DOM.
 
 ```sh
-npm install @norejs/next-microapp@0.1.0-beta.2
+npm install @norejs/next-microapp@0.1.0-beta.3
 ```
-
-```tsx
-import { MinisterApp } from '@norejs/next-microapp/react'
-
-export function CatalogWorkspace() {
-  return <MinisterApp mode="plain" url="/admin/catalog/" title="Catalog" height={600} />
-}
-```
-
-Point `url` at a browser-accessible entry that allows embedding. The child can run as it is, with navigation handled in the iframe. [Published release integration guide](integration.md)
-
-## Try the current `MicroApp` API
-
-`MicroApp` and the new host navigation adapter are available in the current source as a release preview.
 
 ```tsx
 import { MicroApp } from '@norejs/next-microapp/react'
@@ -34,7 +20,9 @@ export function CatalogWorkspace() {
 }
 ```
 
-Omitting `routing` keeps navigation inside the iframe. To synchronize the host address bar, add `routing={{ base: '/catalog', fallback: '/products' }}`. A host URL of `/catalog/products/42` then maps to `/admin/catalog/products/42` inside the iframe.
+Point `src` at a browser-accessible entry that allows embedding. Omitting `routing` keeps navigation inside the iframe. To synchronize the host address bar, add `routing={{ base: '/catalog', fallback: '/products' }}`. A host URL of `/catalog/products/42` then maps to `/admin/catalog/products/42` inside the iframe.
+
+## Try the showcase
 
 Run the preview from the repository root. If dependencies are installed, use the second command.
 

@@ -6,25 +6,11 @@ Minister Frame 让 React 宿主用一个 iframe 挂载现有 Web 应用。子应
 
 ## 从 npm 接入
 
-当前 npm 版为 `0.1.0-beta.2`，React 宿主使用 `MinisterApp`。宿主项目使用自己的 React 与 React DOM。
+安装包含 `MicroApp` 的 beta 版本。宿主项目使用自己的 React 与 React DOM。
 
 ```sh
-npm install @norejs/next-microapp@0.1.0-beta.2
+npm install @norejs/next-microapp@0.1.0-beta.3
 ```
-
-```tsx
-import { MinisterApp } from '@norejs/next-microapp/react'
-
-export function CatalogWorkspace() {
-  return <MinisterApp mode="plain" url="/admin/catalog/" title="商品管理" height={600} />
-}
-```
-
-把 `url` 换成浏览器可以打开、且允许嵌入的子应用入口。子应用可以原样运行，自己的链接和前进后退由 iframe 处理。[已发布版接入指南](integration.zh-CN.md)
-
-## 体验当前 `MicroApp` API
-
-`MicroApp` 和新的宿主导航适配已实现于当前源码，仍处于发布前预览。基本写法如下：
 
 ```tsx
 import { MicroApp } from '@norejs/next-microapp/react'
@@ -34,7 +20,9 @@ export function CatalogWorkspace() {
 }
 ```
 
-省略 `routing` 时，导航留在 iframe 内。希望同步宿主地址栏时，添加 `routing={{ base: '/catalog', fallback: '/products' }}`。宿主 URL `/catalog/products/42` 会映射到 iframe URL `/admin/catalog/products/42`。
+把 `src` 换成浏览器可以打开并允许嵌入的子应用入口。省略 `routing` 时，导航留在 iframe 内。希望同步宿主地址栏时，添加 `routing={{ base: '/catalog', fallback: '/products' }}`。宿主 URL `/catalog/products/42` 会映射到 iframe URL `/admin/catalog/products/42`。
+
+## 统一体验站
 
 在仓库根目录启动演示。依赖已安装时可直接执行第二行。
 

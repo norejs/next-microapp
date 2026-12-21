@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.3
 
 - Add `MicroApp` with an iframe-style `src` prop, shell-level shared state and opt-in routing.
 - Send the nearest `MinisterProvider` state snapshot to each `MicroApp` in scope. Use a nested provider for a different snapshot.

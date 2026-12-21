@@ -81,8 +81,8 @@ function CodePanel({ example, snippets }) {
         </div>
         <details className="mf-code-more">
           <summary>Package and version</summary>
-          <p>These examples run on the MicroApp source preview. The published npm beta uses MinisterApp.</p>
-          <code>npm install @norejs/next-microapp@0.1.0-beta.2</code>
+          <p>Install the beta to use these SDK examples.</p>
+          <code>npm install @norejs/next-microapp@0.1.0-beta.3</code>
         </details>
       </Dialog.Content>
     </Dialog.Portal>

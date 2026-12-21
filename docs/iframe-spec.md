@@ -2,9 +2,9 @@
 
 [简体中文](iframe-spec.zh-CN.md)
 
-This document describes `@norejs/next-microapp@0.1.0-beta.2`. The [requirements](requirements.md) define the acceptance scope. The [integration guide](integration.md) uses the published npm package.
+This document describes `@norejs/next-microapp@0.1.0-beta.3`. The [requirements](requirements.md) define the acceptance scope. The [integration guide](integration.md) uses the published npm package.
 
-The [Host SDK specification](host-sdk-spec.md) describes the unreleased React component and its bidirectional navigation contract.
+The [Host SDK specification](host-sdk-spec.md) describes the `MicroApp` React component and its bidirectional navigation contract.
 
 ## 1. Integration and ownership
 

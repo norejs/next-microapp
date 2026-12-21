@@ -2,7 +2,7 @@
 
 [简体中文](host-sdk-spec.zh-CN.md)
 
-This specification covers the React `MicroApp` component in the current source and the contract of its internal host runtime. See the [quickstart](quickstart.md) and [MicroApp integration guide](micro-app.md) for application examples. The [existing protocol](iframe-spec.md#2-message-envelope-and-lifecycle) defines the wire format.
+This specification covers the React `MicroApp` component and the contract of its internal host runtime. See the [quickstart](quickstart.md) and [MicroApp integration guide](micro-app.md) for application examples. The [existing protocol](iframe-spec.md#2-message-envelope-and-lifecycle) defines the wire format.
 
 ## 1. Ownership
 

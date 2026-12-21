@@ -5,24 +5,24 @@
 Minister Frame embeds existing Web applications in iframes and provides optional routing, messages, state, capabilities, sizing and trusted same-origin Portal rendering.
 
 ```sh
-npm install @norejs/next-microapp@0.1.0-beta.2
+npm install @norejs/next-microapp@0.1.0-beta.3
 ```
 
 | Import | Purpose |
 | --- | --- |
 | `@norejs/next-microapp` | Framework-independent `connectMinister` client |
-| `@norejs/next-microapp/react` | `MinisterApp`, `MinisterProvider`, `MinisterOutlet`, `MinisterWrap` and `useMinisterState` |
-| `@norejs/next-microapp/router` | `MinisterRouter` and `createPathnameController` for React Router 7 Declarative |
+| `@norejs/next-microapp/react` | `MicroApp`, host and child providers, Portal components and hooks |
+| `@norejs/next-microapp/router` | `MinisterRouterProvider`, `MinisterChildRouter` and the React Router 7 Declarative adapters |
 
 ## Host
 
 ```tsx
-import { MinisterApp } from '@norejs/next-microapp/react'
+import { MicroApp } from '@norejs/next-microapp/react'
 
-<MinisterApp mode="plain" url="https://catalog.example.com/products" title="Catalog" />
+<MicroApp src="https://catalog.example.com/products" title="Catalog" />
 ```
 
-Use `mode="connected"` to configure events, state, calls or height updates. Set `renderStatus` for application-specific retry UI and `onStatus` for connection status. Configure `nativeRouting` for a trusted same-origin iframe that keeps its own router.
+Add `routing={{ base: '/catalog', fallback: '/products' }}` to synchronize native routes for a trusted same-origin iframe. Use `MinisterProvider` for shared state and `MinisterChildProvider` at the React child entry. Existing integrations can continue using `MinisterApp`. [MicroApp guide](https://github.com/norejs/next-microapp/blob/main/docs/micro-app.md)
 
 ## Child
 

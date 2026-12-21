@@ -2,12 +2,12 @@
 
 [简体中文](integration.zh-CN.md)
 
-This guide covers the published npm release using `MinisterApp`. For the current source's `MicroApp` API and equivalent examples, see the [quickstart](quickstart.md) and [MicroApp guide](micro-app.md).
+This guide covers the `MinisterApp` API. For the `MicroApp` component introduced in version `0.1.0-beta.3`, see the [quickstart](quickstart.md) and [MicroApp guide](micro-app.md).
 
 ## Install from npm
 
 ```sh
-npm install @norejs/next-microapp@0.1.0-beta.2
+npm install @norejs/next-microapp@0.1.0-beta.3
 ```
 
 The core `connectMinister` entry works without React. The React entry uses your application's React and React DOM. Install React Router 7 to use the Declarative router adapter.

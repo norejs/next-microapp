@@ -2,11 +2,11 @@
 
 [English](README.md)
 
-Minister 的 iframe SDK。基础客户端入口无需 React。`/react` 提供宿主与 Portal 组件。`/router` 是 React Router 7 Declarative 适配器。从 npm 安装 `npm install @norejs/next-microapp@0.1.0-beta.2`。
+Minister 的 iframe SDK。基础客户端入口无需 React。`/react` 提供宿主与 Portal 组件。`/router` 是 React Router 7 Declarative 适配器。从 npm 安装 `npm install @norejs/next-microapp@0.1.0-beta.3`。
 
 ## 宿主接入
 
-仅挂载应用 URL 时，可使用 `<MinisterApp mode="plain" url={url} />`。此模式的 `loaded` 表示浏览器触发了 iframe load，需要连接就绪、通信或状态同步时使用 `connected` 模式。
+仅挂载应用 URL 时，可使用 `<MicroApp src={url} />`。需要同步可信同源 iframe 的原生路由时，传入 `routing={{ base: '/catalog', fallback: '/products' }}`。以下示例适用于使用 `MinisterApp` 的现有接入。[MicroApp 详细接入](https://github.com/norejs/next-microapp/blob/main/docs/micro-app.zh-CN.md)
 
 ```jsx
 <MinisterProvider>

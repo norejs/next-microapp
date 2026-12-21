@@ -4,7 +4,7 @@
 
 本文落实 [R01–R12](requirements.zh-CN.md) 和 [Wujie](https://github.com/Tencent/wujie)。实现以独立 npm 包及 React 适配为入口。文中的验收条件是交付门槛，支持矩阵以实际结果为准。
 
-[宿主 SDK 规范](host-sdk-spec.zh-CN.md) 描述尚未发布的 React 宿主组件和双向路由，当前发布包以本文和接入指南为准。
+[宿主 SDK 规范](host-sdk-spec.zh-CN.md)描述 `MicroApp` 宿主组件和双向路由契约。
 
 ## 1. 接入与职责
 

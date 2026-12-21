@@ -2,7 +2,7 @@
 
 [简体中文](micro-app.zh-CN.md) · [Quickstart](quickstart.md)
 
-This guide covers the `MicroApp` API in the current source. For npm release `0.1.0-beta.2`, follow the [MinisterApp integration guide](integration.md). Confirm that the iframe entry is browser-accessible and allows the host to embed it. The child keeps its existing deployment. [Deployment and embedding policy](deployment.md)
+This guide covers the `MicroApp` API introduced in `0.1.0-beta.3`. Confirm that the iframe entry is browser-accessible and allows the host to embed it. The child keeps its existing deployment. [Deployment and embedding policy](deployment.md) · [MinisterApp integration](integration.md)
 
 ## Choose a routing behavior
 

@@ -2,7 +2,7 @@
 
 [English](host-sdk-spec.md)
 
-本文描述当前源码中的 React 宿主组件 `MicroApp` 及其内部运行时契约。业务用法见[快速开始](quickstart.zh-CN.md)与[详细接入](micro-app.zh-CN.md)。消息格式以[现有协议](iframe-spec.zh-CN.md#2-生命周期协议和来源)为准。
+本文描述 React 宿主组件 `MicroApp` 及其内部运行时契约。业务用法见[快速开始](quickstart.zh-CN.md)与[详细接入](micro-app.zh-CN.md)。消息格式以[现有协议](iframe-spec.zh-CN.md#2-生命周期协议和来源)为准。
 
 ## 1. 职责与组合
 

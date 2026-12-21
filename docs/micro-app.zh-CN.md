@@ -2,7 +2,7 @@
 
 [English](micro-app.md) · [快速开始](quickstart.zh-CN.md)
 
-本指南对应当前源码的 `MicroApp` API。使用 npm 的 `0.1.0-beta.2` 时，请参考该版本的 [MinisterApp 接入指南](integration.zh-CN.md)。接入前先确认 iframe 的入口 URL 可以打开并允许宿主嵌入。部署子应用的方式沿用原有流程。 [部署与嵌入策略](deployment.zh-CN.md)
+本指南介绍从 `0.1.0-beta.3` 提供的 `MicroApp` API。接入前先确认 iframe 的入口 URL 可以打开并允许宿主嵌入。部署子应用的方式沿用原有流程。[部署与嵌入策略](deployment.zh-CN.md) · [MinisterApp 接入](integration.zh-CN.md)
 
 ## 选择路由行为
 
